@@ -11,10 +11,12 @@
   "scripts": {
     "check:ground-truth": "node scripts/check-ground-truth.ts",
     "preview:templates": "node scripts/preview-templates.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "generate:samples": "node scripts/generate-samples.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "playwright": "^1.66.0",
     "typescript": "^7.0.2"
   }
 }
