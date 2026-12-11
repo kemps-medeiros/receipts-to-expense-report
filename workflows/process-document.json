@@ -11,7 +11,7 @@
         0,
         0
       ],
-      "notes": "Contract (called by WF-1 and WF-4, one item per document):\n- binary `data`: the file (PNG, JPG or PDF), with fileName and mimeType\n- json `trip`: {code, start_date, end_date} from the Trips tab; null when the subject has no trip or the Trips tab does not know it\n- json `seen`: documents already recorded, [{date, merchant, total, document_number}], for the duplicate rule\nReturns: file_name, trip, model, stop_reason, fields, llm_scores, scores (final), low_score_fields, reasons, threshold, status (expense | review), usage, duration_ms.",
+      "notes": "Contract (called by WF-1 and WF-4, one item per document):\n- binary `data`: the file (PNG, JPG or PDF), with fileName and mimeType\n- json `trip`: {code, start_date, end_date} from the Trips tab; null when the subject has no trip or the Trips tab does not know it\n- json `seen`: documents already recorded, [{date, merchant, total, document_number}], for the duplicate rule\nReturns: file_name, trip, model, stop_reason, fields, llm_scores, scores (final), low_score_fields, reasons, threshold, status (expense | review), usage, duration_ms; a failure (RF-07) also has failed: true.\nCall it once per document (mode each): a run returns only the branch it ended on.",
       "notesInFlow": true,
       "parameters": {
         "inputSource": "passthrough"
@@ -33,7 +33,8 @@
         "options": {
           "keepSource": "both"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "id": "wf2-build",
@@ -87,12 +88,29 @@
       }
     },
     {
+      "id": "wf2-prepare",
+      "name": "Prepare request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "notes": "RF-07: corrupted, empty or unsupported file -> Read failure. DT-03: builds headers and body; server-side fallback (fallbacks: default) only for Sonnet 5.5 and Opus 5.5.",
+      "notesInFlow": true,
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Prepare request (RF-07, DT-03). Runs once per document, before any call to Claude.\n// 1) A corrupted, empty or unsupported file never reaches the API: it throws, and the error output\n//    sends it to \"Read failure\" with the reason.\n// 2) Builds the exact headers and body of the Messages API call. Server-side fallback only on the\n//    models that have it (Sonnet 5.5, Opus 5.5); Haiku 5.5 has none, so a refusal goes straight to review.\nconst FALLBACK_MODELS = ['claude-sonnet-5-5', 'claude-opus-5-5'];\nconst FALLBACK_BETA = 'server-side-fallback-2026-07-01';\nconst FORMATS = {\n  'application/pdf': { label: 'PDF', head: b => b.subarray(0, 5).toString('latin1') === '%PDF-',\n    tail: b => b.toString('latin1').includes('%%EOF') },\n  'image/png': { label: 'PNG', head: b => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),\n    tail: b => b.toString('latin1').includes('IEND') },\n  'image/jpeg': { label: 'JPEG', head: b => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,\n    tail: b => b.includes(Buffer.from([0xff, 0xd9])) },\n};\n\nconst doc = $json;\nconst b64 = typeof doc.b64 === 'string' ? doc.b64.replace(/\\s+/g, '') : '';\nconst mime = String(doc.mime_type ?? '').toLowerCase().replace('image/jpg', 'image/jpeg');\nconst format = FORMATS[mime];\nif (!format) throw new Error(`file type not supported (${mime || 'unknown'})`);\nif (b64.length === 0) throw new Error('file empty');\nconst head = Buffer.from(b64.slice(0, 24), 'base64');\nconst tail = Buffer.from(b64.slice(-1368), 'base64'); // last ~1 KB (1368 is a multiple of 4)\nif (!format.head(head)) throw new Error(`file corrupted (not a ${format.label})`);\nif (!format.tail(tail)) throw new Error(`file corrupted (${format.label} truncated)`);\n\nconst model = String($env.CLAUDE_MODEL ?? '').trim();\nconst fallback = FALLBACK_MODELS.includes(model);\nconst headers = { 'anthropic-version': '2026-10-21', ...(fallback ? { 'anthropic-beta': FALLBACK_BETA } : {}) };\nconst body = {\n  model,\n  max_tokens: 16000,\n  system: doc.system_prompt,\n  output_config: { effort: $env.CLAUDE_EFFORT, format: { type: 'json_schema', schema: doc.schema } },\n  ...(fallback ? { fallbacks: 'default' } : {}),\n  messages: [{ role: 'user', content: [\n    mime === 'application/pdf'\n      ? { type: 'document', source: { type: 'base64', media_type: mime, data: b64 } }\n      : { type: 'image', source: { type: 'base64', media_type: mime, data: b64 } },\n    { type: 'text', text: 'Extract the expense fields from this document.' },\n  ] }],\n};\n\nconst { b64: _drop, ...rest } = doc;\nreturn { json: { ...rest, request: { headers, body } } };\n"
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
       "id": "wf2-claude",
       "name": "Claude",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        660,
+        880,
         0
       ],
       "credentials": {
@@ -107,21 +125,35 @@
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "anthropic-version",
-              "value": "2026-10-21"
-            }
-          ]
-        },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  model: $env.CLAUDE_MODEL,\n  max_tokens: 16000,\n  system: $json.system_prompt,\n  output_config: {\n    effort: $env.CLAUDE_EFFORT,\n    format: { type: 'json_schema', schema: $json.schema }\n  },\n  messages: [{ role: 'user', content: [\n    $json.mime_type === 'application/pdf'\n      ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: $json.b64 } }\n      : { type: 'image', source: { type: 'base64', media_type: $json.mime_type, data: $json.b64 } },\n    { type: 'text', text: 'Extract the expense fields from this document.' }\n  ]}]\n}) }}",
+        "jsonBody": "={{ JSON.stringify($json.request.body) }}",
         "options": {
           "timeout": 120000
-        }
-      }
+        },
+        "specifyHeaders": "json",
+        "jsonHeaders": "={{ JSON.stringify($json.request.headers) }}"
+      },
+      "onError": "continueErrorOutput",
+      "notes": "Messages API. Body and headers come from Prepare request (visible in the execution).",
+      "notesInFlow": true
+    },
+    {
+      "id": "wf2-check",
+      "name": "Check response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ],
+      "notes": "RF-07: refusal, max_tokens, non-JSON or schema mismatch -> Read failure.",
+      "notesInFlow": true,
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Check response (RF-07, DT-03). Runs once per document, on the Claude API answer.\n// Anything but a complete answer that validates against the schema sent in \"Build request\" throws;\n// the error output sends it to \"Read failure\" with the reason. A valid answer passes through unchanged.\nconst res = $json;\nconst schema = $('Build request').item.json.schema;\n\nif (res.stop_reason === 'refusal') {\n  const category = res.stop_details?.category;\n  throw new Error(category ? `Claude refused (${category})` : 'Claude refused');\n}\nif (res.stop_reason === 'max_tokens') throw new Error('response cut at max_tokens');\nif (res.stop_reason !== 'end_turn') throw new Error(`unexpected stop_reason (${res.stop_reason ?? 'none'})`);\n\nconst textBlock = Array.isArray(res.content) ? res.content.find(b => b && b.type === 'text') : undefined;\nif (!textBlock || typeof textBlock.text !== 'string') throw new Error('response has no text');\nlet data;\ntry { data = JSON.parse(textBlock.text); } catch { throw new Error('response is not JSON'); }\n\n// Subset of JSON Schema used by the schema: type (incl. arrays and null), anyOf, enum, properties,\n// required, additionalProperties: false.\nconst isType = (t, v) => ({\n  null: v === null, string: typeof v === 'string', boolean: typeof v === 'boolean',\n  number: typeof v === 'number' && Number.isFinite(v), integer: Number.isInteger(v),\n  array: Array.isArray(v), object: v !== null && typeof v === 'object' && !Array.isArray(v),\n})[t] ?? false;\nconst validate = (s, v, path) => {\n  if (s.anyOf) {\n    const errors = s.anyOf.map(sub => validate(sub, v, path));\n    return errors.includes(null) ? null : errors[0];\n  }\n  if (s.type !== undefined) {\n    const types = [].concat(s.type);\n    if (!types.some(t => isType(t, v))) return `${path} is not ${types.join(' or ')}`;\n  }\n  if (s.enum && !s.enum.includes(v)) return `${path} is not one of the list`;\n  if (s.properties && isType('object', v)) {\n    for (const k of s.required ?? []) if (!(k in v)) return `${path ? path + '.' : ''}${k} missing`;\n    if (s.additionalProperties === false) {\n      for (const k of Object.keys(v)) if (!(k in s.properties)) return `${path ? path + '.' : ''}${k} not expected`;\n    }\n    for (const [k, sub] of Object.entries(s.properties)) {\n      if (k in v) {\n        const e = validate(sub, v[k], path ? `${path}.${k}` : k);\n        if (e) return e;\n      }\n    }\n  }\n  return null;\n};\n\nconst error = validate(schema, data, '');\nif (error) throw new Error(`response does not match schema: ${error}`);\nfor (const [k, f] of Object.entries(data)) {\n  if (f.confidence < 0 || f.confidence > 1) throw new Error(`response does not match schema: ${k}.confidence outside 0-1`);\n}\nreturn { json: res };\n"
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "id": "wf2-result",
@@ -129,7 +161,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        880,
+        1320,
         0
       ],
       "parameters": {
@@ -196,7 +228,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1100,
+        1540,
         0
       ],
       "notes": "DT-05: final score = min(LLM confidence, rule cap). R-01 sum, R-02 date outside trip, R-03 unknown category, R-04 required missing, R-05 invalid format, R-06 possible duplicate, R-07 unknown trip. status = review when any rule sends the document to review or any field scores below $env.CONFIDENCE_THRESHOLD.",
@@ -204,6 +236,22 @@
       "parameters": {
         "mode": "runOnceForEachItem",
         "jsCode": "// Confidence rules R-01 to R-07 (DT-05, D-07, RF-05, RF-06). Runs once per document.\n// Final score per field = min(LLM confidence, cap set by the rules). Status comes from CONFIDENCE_THRESHOLD.\nconst FIELDS = ['date', 'merchant', 'category', 'subtotal', 'tax', 'total', 'payment_method', 'document_number'];\nconst CATEGORIES = ['Lodging', 'Airfare', 'Ground transport', 'Meals', 'Other'];\nconst REQUIRED = ['date', 'merchant', 'total', 'document_number'];\nconst AMOUNTS = ['subtotal', 'tax', 'total'];\n\nconst rawThreshold = String($env.CONFIDENCE_THRESHOLD ?? '').trim();\nconst threshold = Number(rawThreshold);\nif (rawThreshold === '' || !Number.isFinite(threshold) || threshold < 0 || threshold > 1) {\n  throw new Error(`CONFIDENCE_THRESHOLD must be a number from 0 to 1, got \"${rawThreshold}\"`);\n}\n\nconst doc = $json;\nconst fields = doc.fields ?? {};\nconst llmScores = doc.scores ?? {};\nconst trip = doc.trip ?? null;\nconst seenInput = $('Input').item.json.seen;\nconst seen = Array.isArray(seenInput) ? seenInput : [];\n\nconst isEmpty = v => v === null || v === undefined || (typeof v === 'string' && v.trim() === '');\nconst isIsoDate = v => {\n  if (typeof v !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(v)) return false;\n  const d = new Date(`${v}T00:00:00Z`);\n  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;\n};\nconst isAmount = v => typeof v === 'number' && Number.isFinite(v) && v >= 0\n  && Math.abs(v * 100 - Math.round(v * 100)) < 1e-6;\nconst cents = v => Math.round(v * 100);\nconst text = v => (isEmpty(v) ? null : String(v).trim().toLowerCase().replace(/\\s+/g, ' '));\nconst money = v => (isEmpty(v) || !Number.isFinite(Number(v)) ? null : Number(v).toFixed(2));\n\nconst cap = Object.fromEntries(FIELDS.map(f => [f, 1]));\nconst lowerCap = (f, c) => { cap[f] = Math.min(cap[f], c); };\nconst reasons = [];\nconst addReason = r => { if (!reasons.includes(r)) reasons.push(r); };\nlet documentToReview = false;\n\n// R-01: subtotal + tax must equal total (checked only when all three are numbers).\nconst [subtotal, tax, total] = AMOUNTS.map(f => fields[f]);\nif ([subtotal, tax, total].every(v => typeof v === 'number' && Number.isFinite(v))\n    && Math.abs(cents(subtotal) + cents(tax) - cents(total)) > 1) {\n  AMOUNTS.forEach(f => lowerCap(f, 0.5));\n  addReason('subtotal + tax ≠ total');\n}\n\n// R-02: date outside the trip window. Score unchanged; the document goes to review.\nif (trip && isIsoDate(trip.start_date) && isIsoDate(trip.end_date) && isIsoDate(fields.date)\n    && (fields.date < trip.start_date || fields.date > trip.end_date)) {\n  documentToReview = true;\n  addReason('date outside trip');\n}\n\n// R-03: category outside the closed list.\nif (!CATEGORIES.includes(fields.category)) {\n  lowerCap('category', 0);\n  addReason('unknown category');\n}\n\n// R-04: required field empty.\nfor (const f of REQUIRED) {\n  if (isEmpty(fields[f])) {\n    lowerCap(f, 0);\n    addReason(`${f} missing`);\n  }\n}\n\n// R-05: invalid format (non-ISO date; negative amount or more than 2 decimals).\nif (!isEmpty(fields.date) && !isIsoDate(fields.date)) {\n  lowerCap('date', 0);\n  addReason('date invalid format');\n}\nfor (const f of AMOUNTS) {\n  if (!isEmpty(fields[f]) && !isAmount(fields[f])) {\n    lowerCap(f, 0);\n    addReason(`${f} invalid format`);\n  }\n}\n\n// R-06: same document_number + merchant, or same date + merchant + total, already seen.\nconst cur = { number: text(fields.document_number), merchant: text(fields.merchant), date: text(fields.date), total: money(fields.total) };\nconst duplicate = seen.some(s => {\n  const p = (s && s.fields) ?? s ?? {};\n  const sameNumber = cur.number && cur.merchant\n    && text(p.document_number) === cur.number && text(p.merchant) === cur.merchant;\n  const sameDay = cur.date && cur.merchant && cur.total\n    && text(p.date) === cur.date && text(p.merchant) === cur.merchant && money(p.total) === cur.total;\n  return Boolean(sameNumber || sameDay);\n});\nif (duplicate) {\n  documentToReview = true;\n  addReason('possible duplicate');\n}\n\n// R-07: trip missing from the subject or unknown in the Trips tab (the caller passes null).\nif (!trip || isEmpty(trip.code)) {\n  documentToReview = true;\n  addReason('unknown trip');\n}\n\nconst clamp = v => (typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0);\nconst scores = Object.fromEntries(FIELDS.map(f => [f, Math.min(clamp(llmScores[f]), cap[f])]));\nconst lowScoreFields = FIELDS.filter(f => scores[f] < threshold);\n\nreturn {\n  json: {\n    ...doc,\n    llm_scores: llmScores,\n    scores,\n    low_score_fields: lowScoreFields,\n    reasons,\n    threshold,\n    status: documentToReview || lowScoreFields.length > 0 ? 'review' : 'expense',\n  },\n};\n"
+      }
+    },
+    {
+      "id": "wf2-failure",
+      "name": "Read failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        300
+      ],
+      "notes": "RF-07: any failure becomes status review with the reason; never lost in silence.",
+      "notesInFlow": true,
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Read failure (RF-07). Every error output of WF-2 ends here: the document is never lost in silence.\n// Returns the same keys as \"Confidence rules\", with status review, every field null and scored 0,\n// and the reason in `reasons`.\nconst FIELDS = ['date', 'merchant', 'category', 'subtotal', 'tax', 'total', 'payment_method', 'document_number'];\nconst OWN = /^(file |Claude refused|response |unexpected stop_reason)/;\nconst node = name => { try { return $(name).item; } catch { return null; } };\n\nconst err = $json.error;\nconst message = String((err && typeof err === 'object' ? err.message : err) ?? 'unknown error')\n  .replace(/\\s*\\[line \\d+\\]$/, '').trim(); // the Code node appends the line number\nlet reason;\nif (OWN.test(message)) {\n  reason = message;\n} else if (node('Prepare request')) {\n  // Only the Claude node runs after Prepare request without its own messages: HTTP error, keep the API's message.\n  // n8n puts the status and the API's JSON body, as a JSON string, in the message: 400 - \"{\\\"type\\\":\\\"error\\\",...}\"\n  const m = message.match(/^(\\d{3}) - (\"[\\s\\S]*\")$/);\n  const code = err?.httpCode ?? (m ? m[1] : '');\n  let detail = '';\n  if (m) { try { detail = JSON.parse(JSON.parse(m[2])).error?.message ?? ''; } catch { /* keep the raw message */ } }\n  reason = `Claude API error${code ? ' ' + code : ''}: ${(detail || message).slice(0, 200)}`;\n} else {\n  reason = `file unreadable: ${message.slice(0, 200)}`;\n}\n\nconst input = node('Input');\nconst built = node('Build request')?.json ?? {};\nconst answer = node('Claude')?.json ?? {};\nconst rawThreshold = Number($env.CONFIDENCE_THRESHOLD);\nreturn {\n  json: {\n    file_name: built.file_name ?? input?.binary?.data?.fileName ?? null,\n    trip: input?.json?.trip ?? null,\n    model: answer.model ?? String($env.CLAUDE_MODEL ?? ''),\n    stop_reason: answer.stop_reason ?? null,\n    fields: Object.fromEntries(FIELDS.map(f => [f, null])),\n    llm_scores: {},\n    scores: Object.fromEntries(FIELDS.map(f => [f, 0])),\n    low_score_fields: [...FIELDS],\n    reasons: [reason],\n    threshold: Number.isFinite(rawThreshold) ? rawThreshold : null,\n    status: 'review',\n    failed: true,\n    usage: answer.usage ?? null,\n    duration_ms: Number.isFinite(built.started_at) ? Date.now() - built.started_at : null,\n  },\n};\n"
       }
     }
   ],
@@ -227,6 +275,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Read failure",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -234,7 +289,25 @@
       "main": [
         [
           {
+            "node": "Prepare request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare request": {
+      "main": [
+        [
+          {
             "node": "Claude",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read failure",
             "type": "main",
             "index": 0
           }
@@ -245,7 +318,32 @@
       "main": [
         [
           {
+            "node": "Check response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check response": {
+      "main": [
+        [
+          {
             "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read failure",
             "type": "main",
             "index": 0
           }
