@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>{{document_number}}</title><style>{{> receipt.css}}</style></head>
+<body class="{{body_class}}">
+<div class="receipt">
+  <div class="merchant">{{merchant}}</div>
+  <div class="tagline">Coffee · Bakery</div>
+  <div class="address">{{street}}<br>{{city_line}}</div>
+  <div class="rule"></div>
+  <div class="meta">
+    <div class="row"><span>Order {{document_number}}</span><span>Reg {{register}}</span></div>
+    <div class="row"><span>{{date_us}}</span><span>{{time}}</span></div>
+    <div class="row"><span>Barista: {{server}}</span><span></span></div>
+  </div>
+  <div class="rule"></div>
+  <div class="items">{{{items}}}</div>
+  <div class="rule"></div>
+  <div class="row"><span>Subtotal</span><span>{{subtotal}}</span></div>
+  <div class="row tax-line"><span>Tax</span><span>{{tax}}</span></div>
+  <div class="row total-line"><span>Total</span><span class="total-value">{{total}}</span></div>
+  <div class="row payment-line"><span>Payment</span><span>{{payment_method}}</span></div>
+  <div class="footer">
+    <div class="legal">{{legal_name}}</div>
+    See you tomorrow!
+  </div>
+</div>
+</body>
+</html>

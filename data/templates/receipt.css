@@ -1,0 +1,29 @@
+/* Shared look of the narrow point-of-sale receipts (PNG). */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #e9e7e2; }
+body { padding: 24px; font: 13px/1.45 "DejaVu Sans Mono", "Liberation Mono", monospace; color: #1d1d1d; }
+
+.receipt { width: 300px; margin: 0 auto; padding: 22px 18px 26px; background: #fffefb; box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
+.center { text-align: center; }
+.merchant { font-size: 17px; font-weight: bold; letter-spacing: .5px; text-align: center; }
+.tagline { text-align: center; font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 2px; }
+.address { text-align: center; font-size: 12px; margin-top: 6px; }
+.rule { border-top: 1px dashed #555; margin: 10px 0; }
+.rule.double { border-top: 3px double #555; }
+
+.row { display: flex; justify-content: space-between; gap: 12px; }
+.row > :last-child { text-align: right; white-space: nowrap; }
+.meta .row { font-size: 12px; }
+.items .row { margin: 2px 0; }
+.small { font-size: 11px; }
+.muted { color: #555; }
+
+.total-line { font-size: 16px; font-weight: bold; margin-top: 4px; }
+.footer { text-align: center; font-size: 11px; margin-top: 12px; }
+.legal { display: none; }
+
+/* Flags from the ground truth's "render" block, set as classes on <body>. */
+.no-tax .tax-line { display: none; }
+.no-payment .payment-line { display: none; }
+.has-legal .legal { display: block; }
+.faded-total .total-value { color: #d4d2cc; font-weight: normal; }

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>{{document_number}}</title><style>{{> invoice.css}}</style></head>
+<body class="{{body_class}}" style="--accent: {{accent}}">
+<div class="page">
+  <div class="header">
+    <div class="brand">
+      <div class="logo">{{initials}}</div>
+      <div>
+        <div class="merchant">{{merchant}}</div>
+        <div class="address">Customer care {{phone}}</div>
+      </div>
+    </div>
+    <div class="doc-title">
+      <h1>E-ticket receipt</h1>
+      <div class="number">Ticket number <b>{{document_number}}</b></div>
+    </div>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <h2>Passenger</h2>
+      <div><b>{{traveler_upper}}</b></div>
+      <div>Booking reference {{confirmation}}</div>
+      <div>Cabin: Economy · Seat {{seat}}</div>
+    </div>
+    <div class="panel">
+      <h2>Flight</h2>
+      <div class="kv"><span>Flight</span><span>{{flight}}</span></div>
+      <div class="kv"><span>Date</span><span>{{date_long}}</span></div>
+      <div class="kv"><span>Departs</span><span>{{depart_time}}</span></div>
+      <div class="kv"><span>Arrives</span><span>{{arrive_time}}</span></div>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th>From</th><th>To</th><th>Flight</th><th class="num">Fare</th></tr></thead>
+    <tbody>{{{items}}}</tbody>
+  </table>
+
+  <div class="totals">
+    <div class="kv"><span>Base fare</span><span>{{subtotal}}</span></div>
+    <div class="kv tax-line"><span>Taxes, fees &amp; charges</span><span>{{tax}}</span></div>
+    <div class="kv grand"><span>Total (USD)</span><span class="total-value">{{total}}</span></div>
+  </div>
+
+  <div class="payment payment-line">Form of payment: <b>{{payment_method}}</b></div>
+  <div class="footer">This receipt is not a boarding pass. Fares are non-refundable except as stated in the fare rules.</div>
+</div>
+</body>
+</html>

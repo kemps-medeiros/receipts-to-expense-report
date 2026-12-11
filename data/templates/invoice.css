@@ -1,0 +1,37 @@
+/* Shared look of the invoices (PDF, US Letter). */
+@page { size: Letter; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font: 13px/1.5 "Liberation Sans", "DejaVu Sans", sans-serif; color: #222; background: #fff; }
+
+.page { width: 8.5in; min-height: 11in; padding: 0.7in 0.75in; }
+.header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid var(--accent); padding-bottom: 18px; }
+.brand { display: flex; gap: 14px; align-items: center; }
+.logo { width: 52px; height: 52px; border-radius: 10px; background: var(--accent); color: #fff; font: bold 22px/52px "Liberation Sans", sans-serif; text-align: center; letter-spacing: 1px; }
+.merchant { font-size: 22px; font-weight: bold; color: #111; }
+.address { font-size: 12px; color: #555; }
+.doc-title { text-align: right; }
+.doc-title h1 { font-size: 20px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); }
+.doc-title .number { font-size: 13px; margin-top: 4px; }
+
+.panels { display: flex; gap: 24px; margin: 26px 0; }
+.panel { flex: 1; background: #f6f6f4; border-radius: 6px; padding: 12px 14px; }
+.panel h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #777; margin-bottom: 6px; }
+.kv { display: flex; justify-content: space-between; gap: 12px; }
+.kv span:first-child { color: #666; }
+
+table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #777; border-bottom: 1px solid #ccc; padding: 6px 4px; }
+td { padding: 8px 4px; border-bottom: 1px solid #eee; }
+th.num, td.num { text-align: right; white-space: nowrap; }
+
+.totals { width: 300px; margin: 18px 0 0 auto; }
+.totals .kv { padding: 4px 4px; }
+.totals .grand { border-top: 2px solid #222; margin-top: 6px; padding-top: 8px; font-size: 16px; font-weight: bold; }
+.totals .grand span:first-child { color: #222; }
+.payment { margin-top: 22px; font-size: 13px; }
+.footer { margin-top: 40px; font-size: 11px; color: #888; border-top: 1px solid #eee; padding-top: 10px; }
+
+/* Flags from the ground truth's "render" block, set as classes on <body>. */
+.no-tax .tax-line { display: none; }
+.no-payment .payment-line { display: none; }
+.faded-total .total-value { color: #d4d2cc; font-weight: normal; }

@@ -10,6 +10,7 @@
   },
   "scripts": {
     "check:ground-truth": "node scripts/check-ground-truth.ts",
+    "preview:templates": "node scripts/preview-templates.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

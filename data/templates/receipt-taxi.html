@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>{{document_number}}</title><style>{{> receipt.css}}</style></head>
+<body class="{{body_class}}">
+<div class="receipt">
+  <div class="merchant">{{merchant}}</div>
+  <div class="tagline">Passenger receipt</div>
+  <div class="address">{{city_line}} · {{phone}}</div>
+  <div class="rule"></div>
+  <div class="meta">
+    <div class="row"><span>Trip no.</span><span>{{document_number}}</span></div>
+    <div class="row"><span>Date</span><span>{{date_us}}</span></div>
+    <div class="row"><span>Pick-up</span><span>{{time}}</span></div>
+    <div class="row"><span>Cab</span><span>#{{cab}}</span></div>
+    <div class="row"><span>Driver ID</span><span>{{driver_id}}</span></div>
+  </div>
+  <div class="rule"></div>
+  <div class="small muted">From: {{pickup}}</div>
+  <div class="small muted">To:   {{dropoff}}</div>
+  <div class="rule"></div>
+  <div class="items">{{{items}}}</div>
+  <div class="rule"></div>
+  <div class="row"><span>Fare subtotal</span><span>{{subtotal}}</span></div>
+  <div class="row tax-line"><span>Tax</span><span>{{tax}}</span></div>
+  <div class="row total-line"><span>TOTAL</span><span class="total-value">${{total}}</span></div>
+  <div class="row payment-line"><span>Paid by</span><span>{{payment_method}}</span></div>
+  <div class="footer">
+    <div class="legal">{{legal_name}}</div>
+    Lost an item? Call {{phone}}
+  </div>
+</div>
+</body>
+</html>

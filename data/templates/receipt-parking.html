@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>{{document_number}}</title><style>{{> receipt.css}}</style></head>
+<body class="{{body_class}}">
+<div class="receipt">
+  <div class="merchant">{{merchant}}</div>
+  <div class="address">{{street}}<br>{{city_line}}</div>
+  <div class="rule"></div>
+  <div class="center"><b>PARKING RECEIPT</b></div>
+  <div class="meta">
+    <div class="row"><span>Ticket</span><span>{{document_number}}</span></div>
+    <div class="row"><span>Exit date</span><span>{{date_us}}</span></div>
+    <div class="row"><span>Entry</span><span>{{entry_time}}</span></div>
+    <div class="row"><span>Exit</span><span>{{time}}</span></div>
+    <div class="row"><span>Level / space</span><span>{{space}}</span></div>
+    <div class="row"><span>Lane</span><span>{{lane}}</span></div>
+  </div>
+  <div class="rule"></div>
+  <div class="items">{{{items}}}</div>
+  <div class="rule"></div>
+  <div class="row"><span>Subtotal</span><span>{{subtotal}}</span></div>
+  <div class="row tax-line"><span>Parking tax</span><span>{{tax}}</span></div>
+  <div class="row total-line"><span>AMOUNT PAID</span><span class="total-value">{{total}}</span></div>
+  <div class="row payment-line"><span>Method</span><span>{{payment_method}}</span></div>
+  <div class="footer">
+    <div class="legal">{{legal_name}}</div>
+    Keep this receipt for your records
+  </div>
+</div>
+</body>
+</html>

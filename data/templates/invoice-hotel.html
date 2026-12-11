@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>{{document_number}}</title><style>{{> invoice.css}}</style></head>
+<body class="{{body_class}}" style="--accent: {{accent}}">
+<div class="page">
+  <div class="header">
+    <div class="brand">
+      <div class="logo">{{initials}}</div>
+      <div>
+        <div class="merchant">{{merchant}}</div>
+        <div class="address">{{street}} · {{city_line}} · {{phone}}</div>
+      </div>
+    </div>
+    <div class="doc-title">
+      <h1>Guest Folio</h1>
+      <div class="number">{{number_label}} <b>{{document_number}}</b></div>
+    </div>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <h2>Guest</h2>
+      <div><b>{{traveler}}</b></div>
+      <div>Room {{room}} · {{room_type}}</div>
+      <div>Confirmation {{confirmation}}</div>
+    </div>
+    <div class="panel">
+      <h2>Stay</h2>
+      <div class="kv"><span>Check-out</span><span>{{date_long}}</span></div>
+      <div class="kv"><span>Nights</span><span>{{nights}}</span></div>
+      <div class="kv"><span>Nightly rate</span><span>${{rate}}</span></div>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Amount (USD)</th></tr></thead>
+    <tbody>{{{items}}}</tbody>
+  </table>
+
+  <div class="totals">
+    <div class="kv"><span>Subtotal</span><span>{{subtotal}}</span></div>
+    <div class="kv tax-line"><span>Occupancy &amp; sales tax</span><span>{{tax}}</span></div>
+    <div class="kv grand"><span>Total charged</span><span class="total-value">${{total}}</span></div>
+  </div>
+
+  <div class="payment payment-line">Payment received: <b>{{payment_method}}</b></div>
+  <div class="footer">Thank you for staying with {{merchant}}. Balance due: 0.00 USD.</div>
+</div>
+</body>
+</html>
