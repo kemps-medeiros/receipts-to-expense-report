@@ -45,6 +45,10 @@ services:
       CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-haiku-5-5}
       CLAUDE_EFFORT: ${CLAUDE_EFFORT:-medium}
       CONFIDENCE_THRESHOLD: ${CONFIDENCE_THRESHOLD:-0.80}
+      # O n8n bloqueia $env nos nós por padrão; os workflows leem as 3 variáveis acima por $env.
+      # Libera a leitura de todo o ambiente do contêiner: aceitável aqui porque o n8n só escuta
+      # em 127.0.0.1 e só roda os workflows deste repositório.
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
     volumes:
       - n8n_data:/home/node/.n8n
 
