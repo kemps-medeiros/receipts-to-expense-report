@@ -1,0 +1,237 @@
+{
+  "about": "T4-02. Nodes that write one WF-2 result to the sheet (DT-07). Not a workflow: WF-1 copies `nodes` and `connections` and connects its WF-2 output to `entry`. Input item: WF-2 result + `source` (Gmail message id / attachment name) + `received_at` (ISO) + optional `trip_code`. RAW cells. Review is written by values:batchUpdate after the last filled received_at (column A), mapped by header name: its checkbox column reads FALSE down to row 1000, so the Sheets node's append would land at row 1001.",
+  "entry": "Route",
+  "exits": [
+    "Append Expense report",
+    "Append Review"
+  ],
+  "nodes": [
+    {
+      "id": "t402-route",
+      "name": "Route",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "t402-route-1",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "expense",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "RF-08/RF-09: status expense (no field below the threshold, no rule) -> Expense report; anything else, failures included (RF-07) -> Review."
+    },
+    {
+      "id": "t402-exp",
+      "name": "Expense row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        -100
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Expense report row (DT-07, RF-08): status expense, written as not reviewed.\nconst FIELDS = ['date', 'merchant', 'category', 'subtotal', 'tax', 'total', 'payment_method', 'document_number'];\nconst AMOUNTS = ['subtotal', 'tax', 'total'];\nconst fields = $json.fields ?? {};\n// Empty stays empty; amounts become numbers (Summary sums them); everything else is text.\nconst cell = k => {\n  const v = fields[k];\n  if (v === null || v === undefined || String(v).trim() === '') return '';\n  if (AMOUNTS.includes(k)) {\n    const n = Number(v);\n    return Number.isFinite(n) ? n : String(v);\n  }\n  return String(v);\n};\nconst values = Object.fromEntries(FIELDS.map(k => [k, cell(k)]));\nconst trip = String($json.trip?.code ?? $json.trip_code ?? '');\nconst source = String($json.source ?? $json.file_name ?? ''); // RF-12: Gmail message id / attachment name\n\nreturn { json: { trip, ...values, reviewed: 'no', source } };\n"
+      }
+    },
+    {
+      "id": "t402-rev",
+      "name": "Review row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        100
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Review row (DT-07, RF-09): the 8 fields, short reasons, unchecked approval, source and the 8 scores.\n// The sheet paints a field amber when its score (column N onwards) is below the threshold.\nconst FIELDS = ['date', 'merchant', 'category', 'subtotal', 'tax', 'total', 'payment_method', 'document_number'];\nconst AMOUNTS = ['subtotal', 'tax', 'total'];\nconst fields = $json.fields ?? {};\n// Empty stays empty; amounts become numbers (Summary sums them); everything else is text.\nconst cell = k => {\n  const v = fields[k];\n  if (v === null || v === undefined || String(v).trim() === '') return '';\n  if (AMOUNTS.includes(k)) {\n    const n = Number(v);\n    return Number.isFinite(n) ? n : String(v);\n  }\n  return String(v);\n};\nconst values = Object.fromEntries(FIELDS.map(k => [k, cell(k)]));\nconst trip = String($json.trip?.code ?? $json.trip_code ?? '');\nconst source = String($json.source ?? $json.file_name ?? ''); // RF-12: Gmail message id / attachment name\n\nconst scores = $json.scores ?? {};\nconst score = k => {\n  const n = Number(scores[k]);\n  return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;\n};\nconst raw = $json.received_at;\nconst at = raw ? DateTime.fromISO(String(raw)) : DateTime.now();\nconst tz = $env.GENERIC_TIMEZONE || 'America/Sao_Paulo';\nconst received_at = at.isValid ? at.setZone(tz).toFormat('yyyy-MM-dd HH:mm:ss') : String(raw);\n// RF-09: a short reason always. WF-2 explains rules in `reasons`; a field only scored low by the model gets\n// \"low score: <fields>\" (fields a reason already names, and read failures, are left out).\nconst given = Array.isArray($json.reasons) ? $json.reasons.map(String) : [];\nconst low = (Array.isArray($json.low_score_fields) ? $json.low_score_fields : [])\n  .filter(f => !given.some(r => r === f || r.startsWith(f + ' ')));\nconst reasons = [...given, ...(low.length && !$json.failed ? [`low score: ${low.join(', ')}`] : [])].join('; ');\nreturn {\n  json: {\n    received_at, trip, ...values, reasons, approved: false, source,\n    ...Object.fromEntries(FIELDS.map(k => [`score_${k}`, score(k)])),\n  },\n};\n"
+      }
+    },
+    {
+      "id": "t402-app-exp",
+      "name": "Append Expense report",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        440,
+        -100
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.GOOGLE_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Expense report"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8eVXNx6ay7h5pcpn",
+          "name": "Google Sheets (demo)"
+        }
+      }
+    },
+    {
+      "id": "t402-rev-read",
+      "name": "Review last line",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        100
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8eVXNx6ay7h5pcpn",
+          "name": "Google Sheets (demo)"
+        }
+      },
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "options": {},
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $env.GOOGLE_SHEET_ID }}/values:batchGet?ranges=Review!1:1&ranges=Review!A:A&valueRenderOption=UNFORMATTED_VALUE"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "t402-rev-cells",
+      "name": "Review cells",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        100
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Review cells: one values:batchUpdate for every Review row of this run, so two rows never get the same line.\n// Next line = after the last filled received_at (column A); the checkbox column reads FALSE down to row 1000.\nconst [header, colA] = $json.valueRanges ?? [];\nconst names = header?.values?.[0] ?? [];\nconst rows = $('Review row').all().map(i => i.json);\nconst missing = [...new Set(rows.flatMap(r => Object.keys(r)))].filter(k => !names.includes(k));\nif (names.length === 0 || missing.length) throw new Error(`Review header does not match DT-07: missing ${missing.join(', ') || 'header'}`);\nconst letter = n => (n > 26 ? letter(Math.floor((n - 1) / 26)) : '') + String.fromCharCode(65 + ((n - 1) % 26));\nlet line = (colA?.values ?? []).length + 1;\nconst data = rows.map(r => {\n  const range = `Review!A${line}:${letter(names.length)}${line}`;\n  line += 1;\n  return { range, values: [names.map(n => r[n] ?? '')] };\n});\nreturn [{ json: { body: { valueInputOption: 'RAW', data } } }];\n"
+      }
+    },
+    {
+      "id": "t402-app-rev",
+      "name": "Append Review",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        100
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8eVXNx6ay7h5pcpn",
+          "name": "Google Sheets (demo)"
+        }
+      },
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "options": {},
+        "method": "POST",
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $env.GOOGLE_SHEET_ID }}/values:batchUpdate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Route": {
+      "main": [
+        [
+          {
+            "node": "Expense row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Review row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expense row": {
+      "main": [
+        [
+          {
+            "node": "Append Expense report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review row": {
+      "main": [
+        [
+          {
+            "node": "Review last line",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review last line": {
+      "main": [
+        [
+          {
+            "node": "Review cells",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review cells": {
+      "main": [
+        [
+          {
+            "node": "Append Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
