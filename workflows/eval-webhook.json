@@ -1,0 +1,188 @@
+{
+  "id": "evalWebhook0001",
+  "name": "WF-4 eval-webhook",
+  "nodes": [
+    {
+      "id": "wf4-webhook",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "4f1c2b7e-9d3a-4e58-b6a1-0c7e5d2f8a91",
+      "notes": "DT-02, DT-09: called only by scripts/eval.ts. POST /webhook/eval, multipart: file `data` + text fields `trip` and `seen` (JSON). Token in the X-Eval-Token header (credential from EVAL_WEBHOOK_TOKEN); without it n8n answers 403.",
+      "notesInFlow": true,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "eval",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "evalWebhookToken1",
+          "name": "Eval webhook token"
+        }
+      }
+    },
+    {
+      "id": "wf4-input",
+      "name": "WF-2 input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "notes": "Builds the WF-2 contract: binary `data`, json `trip` and `seen`.",
+      "notesInFlow": true,
+      "onError": "continueErrorOutput",
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Builds the WF-2 contract from the multipart request: binary `data`, json `trip` and `seen`.\nconst body = $json.body ?? {};\nconst file = $input.item.binary?.data;\nif (!file) throw new Error('missing file field `data`');\nconst parse = (name, fallback) => {\n  const raw = body[name];\n  if (raw === undefined || raw === '') return fallback;\n  try { return JSON.parse(raw); } catch { throw new Error(`field ${name} is not JSON`); }\n};\nconst trip = parse('trip', null);\nconst seen = parse('seen', []);\nif (!Array.isArray(seen)) throw new Error('field seen must be a JSON array');\nreturn { json: { trip, seen }, binary: { data: file } };\n"
+      }
+    },
+    {
+      "id": "wf4-process",
+      "name": "WF-2",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        0
+      ],
+      "notes": "Same processing as the e-mail path (RF-13).",
+      "notesInFlow": true,
+      "parameters": {
+        "source": "database",
+        "mode": "each",
+        "workflowId": {
+          "__rl": true,
+          "value": "processDocument1",
+          "mode": "id"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "wf4-effort",
+      "name": "Add effort",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        660,
+        0
+      ],
+      "notes": "WF-2 does not return the effort; the result must record the one n8n really used (DT-04).",
+      "notesInFlow": true,
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "wf4-effort-1",
+              "name": "effort",
+              "value": "={{ $env.CLAUDE_EFFORT ?? null }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "wf4-respond",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      }
+    },
+    {
+      "id": "wf4-bad-request",
+      "name": "Bad request",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        200
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: String($json.error?.message ?? $json.error ?? 'bad request').replace(/\\s*\\[line \\d+\\]$/, '') }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "WF-2 input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF-2 input": {
+      "main": [
+        [
+          {
+            "node": "WF-2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bad request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF-2": {
+      "main": [
+        [
+          {
+            "node": "Add effort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add effort": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

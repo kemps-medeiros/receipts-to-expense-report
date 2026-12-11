@@ -12,7 +12,8 @@
     "check:ground-truth": "node scripts/check-ground-truth.ts",
     "preview:templates": "node scripts/preview-templates.ts",
     "typecheck": "tsc --noEmit",
-    "generate:samples": "node scripts/generate-samples.ts"
+    "generate:samples": "node scripts/generate-samples.ts",
+    "eval": "node scripts/eval.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
