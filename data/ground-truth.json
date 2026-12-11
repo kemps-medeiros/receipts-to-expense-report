@@ -1,0 +1,807 @@
+{
+  "version": 1,
+  "currency": "USD",
+  "traveler": "Jordan Vale",
+  "categories": [
+    "Lodging",
+    "Airfare",
+    "Ground transport",
+    "Meals",
+    "Other"
+  ],
+  "conventions": [
+    "All data is synthetic: trips, people, merchants, addresses and document numbers are invented (G-03).",
+    "Amounts are strings with 2 decimals; tax is null when the document does not show it, \"0.00\" when it shows zero.",
+    "Each document shows exactly one date, the expense date in fields.date (flight date, check-out date, return date).",
+    "payment_method is null when the document does not show it; cards are always masked (****NNNN).",
+    "Documents are listed in the order they are sent: a duplicate always comes after its original."
+  ],
+  "trips": [
+    {
+      "trip_code": "CHI-0312",
+      "destination": "Chicago",
+      "start_date": "2027-03-10",
+      "end_date": "2027-03-14"
+    },
+    {
+      "trip_code": "DEN-0419",
+      "destination": "Denver",
+      "start_date": "2027-04-19",
+      "end_date": "2027-04-22"
+    },
+    {
+      "trip_code": "SEA-0524",
+      "destination": "Seattle",
+      "start_date": "2027-05-24",
+      "end_date": "2027-05-28"
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc-01",
+      "file": "doc-01.pdf",
+      "trip": "CHI-0312",
+      "type": "invoice",
+      "format": "pdf",
+      "template": "invoice-airfare",
+      "fields": {
+        "date": "2027-03-10",
+        "merchant": "Kestrelwing Air",
+        "category": "Airfare",
+        "subtotal": "286.00",
+        "tax": "37.42",
+        "total": "323.42",
+        "payment_method": "Card ****4821",
+        "document_number": "TKT-7714209381"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-02",
+      "file": "doc-02.png",
+      "trip": "CHI-0312",
+      "type": "receipt",
+      "format": "png",
+      "template": "receipt-taxi",
+      "fields": {
+        "date": "2027-03-10",
+        "merchant": "Greyfin Taxi Co.",
+        "category": "Ground transport",
+        "subtotal": "42.50",
+        "tax": "0.00",
+        "total": "42.50",
+        "payment_method": "Card ****4821",
+        "document_number": "TRIP-88213"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-03",
+      "file": "doc-03.pdf",
+      "trip": "CHI-0312",
+      "type": "invoice",
+      "format": "pdf",
+      "template": "invoice-hotel",
+      "fields": {
+        "date": "2027-03-14",
+        "merchant": "Ashgrove Suites",
+        "category": "Lodging",
+        "subtotal": "756.00",
+        "tax": "131.54",
+        "total": "887.54",
+        "payment_method": "Card ****4821",
+        "document_number": "INV-20931"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-04",
+      "file": "doc-04.png",
+      "trip": "CHI-0312",
+      "type": "receipt",
+      "format": "png",
+      "template": "receipt-restaurant",
+      "fields": {
+        "date": "2027-03-11",
+        "merchant": "Brindle & Rye Kitchen",
+        "category": "Meals",
+        "subtotal": "64.80",
+        "tax": "6.64",
+        "total": "71.44",
+        "payment_method": "Card ****4821",
+        "document_number": "CHK-4417"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-05",
+      "file": "doc-05.png",
+      "trip": "CHI-0312",
+      "type": "receipt",
+      "format": "png",
+      "template": "receipt-coffee",
+      "fields": {
+        "date": "2027-03-12",
+        "merchant": "Fernkettle Coffee",
+        "category": "Meals",
+        "subtotal": "9.75",
+        "tax": "1.00",
+        "total": "10.75",
+        "payment_method": null,
+        "document_number": "0312-0087"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-06",
+      "file": "doc-06.png",
+      "trip": "CHI-0312",
+      "type": "receipt",
+      "format": "png",
+      "template": "receipt-restaurant",
+      "fields": {
+        "date": "2027-03-12",
+        "merchant": "Lantern Moth Noodle Bar",
+        "category": "Meals",
+        "subtotal": "48.20",
+        "tax": "4.94",
+        "total": "55.14",
+        "payment_method": "Card ****4821",
+        "document_number": "CHK-1092"
+      },
+      "expected": {
+        "route": "review",
+        "reasons": [
+          "subtotal + tax ≠ total"
+        ],
+        "low_score_fields": []
+      },
+      "hard_case": {
+        "kind": "sum_mismatch",
+        "behavior": "Goes to review, reason \"subtotal + tax ≠ total\"",
+        "note": "printed total is 2.00 above subtotal + tax"
+      }
+    },
+    {
+      "id": "doc-07",
+      "file": "doc-07.pdf",
+      "trip": "CHI-0312",
+      "type": "invoice",
+      "format": "pdf",
+      "template": "invoice-car-rental",
+      "fields": {
+        "date": "2027-03-13",
+        "merchant": "Velmora Auto Rental",
+        "category": "Ground transport",
+        "subtotal": "128.00",
+        "tax": "28.48",
+        "total": "156.48",
+        "payment_method": "Card ****4821",
+        "document_number": "RA-5521093"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-08",
+      "file": "doc-08.png",
+      "trip": "CHI-0312",
+      "type": "receipt",
+      "format": "png",
+      "template": "receipt-parking",
+      "fields": {
+        "date": "2027-03-12",
+        "merchant": "Ironleaf Garage",
+        "category": "Ground transport",
+        "subtotal": "32.00",
+        "tax": "7.04",
+        "total": "39.04",
+        "payment_method": "Card ****4821",
+        "document_number": "PK-30418"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-09",
+      "file": "doc-09.png",
+      "trip": "CHI-0312",
+      "type": "receipt",
+      "format": "png",
+      "template": "receipt-taxi",
+      "fields": {
+        "date": "2027-03-14",
+        "merchant": "Oxbend Cab",
+        "category": "Ground transport",
+        "subtotal": "51.25",
+        "tax": "0.00",
+        "total": "51.25",
+        "payment_method": "Card ****4821",
+        "document_number": "TRIP-90577"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-10",
+      "file": "doc-10.pdf",
+      "trip": "CHI-0312",
+      "type": "invoice",
+      "format": "pdf",
+      "template": "invoice-airfare",
+      "fields": {
+        "date": "2027-03-14",
+        "merchant": "Kestrelwing Air",
+        "category": "Airfare",
+        "subtotal": "264.00",
+        "tax": "35.78",
+        "total": "299.78",
+        "payment_method": "Card ****4821",
+        "document_number": "TKT-7714209562"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-11",
+      "file": "doc-11.pdf",
+      "trip": "DEN-0419",
+      "type": "invoice",
+      "format": "pdf",
+      "template": "invoice-airfare",
+      "fields": {
+        "date": "2027-04-19",
+        "merchant": "Corvane Airways",
+        "category": "Airfare",
+        "subtotal": "198.00",
+        "tax": "29.86",
+        "total": "227.86",
+        "payment_method": "Card ****4821",
+        "document_number": "TKT-3308451172"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-12",
+      "file": "doc-12.pdf",
+      "trip": "DEN-0419",
+      "type": "invoice",
+      "format": "pdf",
+      "template": "invoice-car-rental",
+      "fields": {
+        "date": "2027-04-22",
+        "merchant": "Velmora Auto Rental",
+        "category": "Ground transport",
+        "subtotal": "174.00",
+        "tax": "43.07",
+        "total": "217.07",
+        "payment_method": "Card ****4821",
+        "document_number": "RA-5604418"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-13",
+      "file": "doc-13.pdf",
+      "trip": "DEN-0419",
+      "type": "invoice",
+      "format": "pdf",
+      "template": "invoice-hotel",
+      "fields": {
+        "date": "2027-04-22",
+        "merchant": "Pinecairn Lodge",
+        "category": "Lodging",
+        "subtotal": "492.00",
+        "tax": "77.49",
+        "total": "569.49",
+        "payment_method": "Card ****4821",
+        "document_number": "FOLIO-61877"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-14",
+      "file": "doc-14.png",
+      "trip": "DEN-0419",
+      "type": "receipt",
+      "format": "png",
+      "template": "receipt-restaurant",
+      "fields": {
+        "date": "2027-04-19",
+        "merchant": "Cobbleford Grill",
+        "category": "Meals",
+        "subtotal": "38.60",
+        "tax": "3.40",
+        "total": "42.00",
+        "payment_method": "Card ****4821",
+        "document_number": "CHK-2208"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-15",
+      "file": "doc-15.png",
+      "trip": "DEN-0419",
+      "type": "receipt",
+      "format": "png",
+      "template": "receipt-coffee",
+      "fields": {
+        "date": "2027-04-20",
+        "merchant": "Mossbean Roasters",
+        "category": "Meals",
+        "subtotal": "7.40",
+        "tax": "0.65",
+        "total": "8.05",
+        "payment_method": "Card ****4821",
+        "document_number": "0420-0151"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-16",
+      "file": "doc-16.png",
+      "trip": "DEN-0419",
+      "type": "receipt",
+      "format": "png",
+      "template": "receipt-taxi",
+      "fields": {
+        "date": "2027-04-20",
+        "merchant": "Lumen Ride Taxi",
+        "category": "Ground transport",
+        "subtotal": "36.00",
+        "tax": null,
+        "total": "36.00",
+        "payment_method": "Cash",
+        "document_number": "TRIP-41290"
+      },
+      "expected": {
+        "route": "review",
+        "reasons": [],
+        "low_score_fields": [
+          "tax"
+        ]
+      },
+      "hard_case": {
+        "kind": "tax_missing",
+        "behavior": "Field tax empty with low score; goes to review",
+        "note": "no tax line printed; subtotal equals total"
+      },
+      "render": {
+        "show_tax_line": false
+      }
+    },
+    {
+      "id": "doc-17",
+      "file": "doc-17.png",
+      "trip": "DEN-0419",
+      "type": "receipt",
+      "format": "png",
+      "template": "receipt-restaurant",
+      "fields": {
+        "date": "2027-04-21",
+        "merchant": "Juniper Hollow Bistro",
+        "category": "Meals",
+        "subtotal": "72.30",
+        "tax": "6.37",
+        "total": "78.67",
+        "payment_method": "Card ****4821",
+        "document_number": "CHK-5531"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-18",
+      "file": "doc-18.png",
+      "trip": "DEN-0419",
+      "type": "receipt",
+      "format": "png",
+      "template": "receipt-parking",
+      "fields": {
+        "date": "2027-04-21",
+        "merchant": "Quarry Street Parking",
+        "category": "Ground transport",
+        "subtotal": "18.00",
+        "tax": "1.80",
+        "total": "19.80",
+        "payment_method": "Card ****4821",
+        "document_number": "PK-77102"
+      },
+      "expected": {
+        "route": "review",
+        "reasons": [],
+        "low_score_fields": [
+          "total"
+        ]
+      },
+      "hard_case": {
+        "kind": "faded_total",
+        "behavior": "Low score on total; goes to review",
+        "note": "total printed in low-contrast ink (CSS)"
+      },
+      "render": {
+        "faded_total": true
+      }
+    },
+    {
+      "id": "doc-19",
+      "file": "doc-19.png",
+      "trip": "DEN-0419",
+      "type": "receipt",
+      "format": "png",
+      "template": "receipt-parking",
+      "fields": {
+        "date": "2027-04-22",
+        "merchant": "Aspenrow Airport Parking",
+        "category": "Ground transport",
+        "subtotal": "45.00",
+        "tax": "4.50",
+        "total": "49.50",
+        "payment_method": "Card ****4821",
+        "document_number": "PK-11845"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-20",
+      "file": "doc-20.pdf",
+      "trip": "DEN-0419",
+      "type": "invoice",
+      "format": "pdf",
+      "template": "invoice-airfare",
+      "fields": {
+        "date": "2027-04-22",
+        "merchant": "Corvane Airways",
+        "category": "Airfare",
+        "subtotal": "212.00",
+        "tax": "31.14",
+        "total": "243.14",
+        "payment_method": "Card ****4821",
+        "document_number": "TKT-3308451390"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-21",
+      "file": "doc-21.pdf",
+      "trip": "SEA-0524",
+      "type": "invoice",
+      "format": "pdf",
+      "template": "invoice-airfare",
+      "fields": {
+        "date": "2027-05-24",
+        "merchant": "Kestrelwing Air",
+        "category": "Airfare",
+        "subtotal": "318.00",
+        "tax": "41.06",
+        "total": "359.06",
+        "payment_method": "Card ****4821",
+        "document_number": "TKT-7714231047"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-22",
+      "file": "doc-22.png",
+      "trip": "SEA-0524",
+      "type": "receipt",
+      "format": "png",
+      "template": "receipt-taxi",
+      "fields": {
+        "date": "2027-05-24",
+        "merchant": "Saltreach Taxi",
+        "category": "Ground transport",
+        "subtotal": "47.75",
+        "tax": "0.00",
+        "total": "47.75",
+        "payment_method": "Card ****4821",
+        "document_number": "TRIP-60234"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-23",
+      "file": "doc-23.pdf",
+      "trip": "SEA-0524",
+      "type": "invoice",
+      "format": "pdf",
+      "template": "invoice-hotel",
+      "fields": {
+        "date": "2027-05-28",
+        "merchant": "Saltmere Hotel",
+        "category": "Lodging",
+        "subtotal": "848.00",
+        "tax": "133.14",
+        "total": "981.14",
+        "payment_method": "Card ****4821",
+        "document_number": "INV-48102"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-24",
+      "file": "doc-24.png",
+      "trip": "SEA-0524",
+      "type": "receipt",
+      "format": "png",
+      "template": "receipt-restaurant",
+      "fields": {
+        "date": "2027-05-25",
+        "merchant": "Wrenfield Oyster House",
+        "category": "Meals",
+        "subtotal": "86.40",
+        "tax": "8.94",
+        "total": "95.34",
+        "payment_method": "Card ****4821",
+        "document_number": "CHK-7719"
+      },
+      "expected": {
+        "route": "review",
+        "reasons": [],
+        "low_score_fields": [
+          "merchant"
+        ]
+      },
+      "hard_case": {
+        "kind": "ambiguous_merchant",
+        "behavior": "Low score on merchant; goes to review",
+        "note": "trade name in the header, a different legal name in the footer; the trade name is the expected value"
+      },
+      "render": {
+        "legal_name": "Harrowgate Provisions LLC"
+      }
+    },
+    {
+      "id": "doc-25",
+      "file": "doc-25.png",
+      "trip": "SEA-0524",
+      "type": "receipt",
+      "format": "png",
+      "template": "receipt-coffee",
+      "fields": {
+        "date": "2027-05-25",
+        "merchant": "Tidepine Coffee",
+        "category": "Meals",
+        "subtotal": "11.20",
+        "tax": "1.16",
+        "total": "12.36",
+        "payment_method": "Card ****4821",
+        "document_number": "0525-0233"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-26",
+      "file": "doc-26.png",
+      "trip": "SEA-0524",
+      "type": "receipt",
+      "format": "png",
+      "template": "receipt-restaurant",
+      "fields": {
+        "date": "2027-05-26",
+        "merchant": "Ember & Thistle Grill",
+        "category": "Meals",
+        "subtotal": "59.90",
+        "tax": "6.20",
+        "total": "66.10",
+        "payment_method": "Card ****4821",
+        "document_number": "CHK-3046"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-27",
+      "file": "doc-27.pdf",
+      "trip": "SEA-0524",
+      "type": "invoice",
+      "format": "pdf",
+      "template": "invoice-car-rental",
+      "fields": {
+        "date": "2027-05-27",
+        "merchant": "Velmora Auto Rental",
+        "category": "Ground transport",
+        "subtotal": "122.00",
+        "tax": "29.52",
+        "total": "151.52",
+        "payment_method": "Card ****4821",
+        "document_number": "RA-5719820"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-28",
+      "file": "doc-28.png",
+      "trip": "SEA-0524",
+      "type": "receipt",
+      "format": "png",
+      "template": "receipt-restaurant",
+      "fields": {
+        "date": "2027-05-30",
+        "merchant": "Gullhaven Chowder Bar",
+        "category": "Meals",
+        "subtotal": "33.50",
+        "tax": "3.47",
+        "total": "36.97",
+        "payment_method": "Card ****4821",
+        "document_number": "CHK-8152"
+      },
+      "expected": {
+        "route": "review",
+        "reasons": [
+          "date outside trip"
+        ],
+        "low_score_fields": []
+      },
+      "hard_case": {
+        "kind": "date_outside_trip",
+        "behavior": "Date read correctly, but goes to review, reason \"date outside trip\"",
+        "note": "dated two days after the trip ends"
+      }
+    },
+    {
+      "id": "doc-29",
+      "file": "doc-29.pdf",
+      "trip": "SEA-0524",
+      "type": "invoice",
+      "format": "pdf",
+      "template": "invoice-airfare",
+      "fields": {
+        "date": "2027-05-28",
+        "merchant": "Kestrelwing Air",
+        "category": "Airfare",
+        "subtotal": "296.00",
+        "tax": "38.92",
+        "total": "334.92",
+        "payment_method": "Card ****4821",
+        "document_number": "TKT-7714231288"
+      },
+      "expected": {
+        "route": "expense_report",
+        "reasons": [],
+        "low_score_fields": []
+      },
+      "hard_case": null
+    },
+    {
+      "id": "doc-30",
+      "file": "doc-30.png",
+      "trip": "SEA-0524",
+      "type": "receipt",
+      "format": "png",
+      "template": "receipt-taxi",
+      "fields": {
+        "date": "2027-05-24",
+        "merchant": "Saltreach Taxi",
+        "category": "Ground transport",
+        "subtotal": "47.75",
+        "tax": "0.00",
+        "total": "47.75",
+        "payment_method": "Card ****4821",
+        "document_number": "TRIP-60234"
+      },
+      "expected": {
+        "route": "review",
+        "reasons": [
+          "possible duplicate"
+        ],
+        "low_score_fields": []
+      },
+      "hard_case": {
+        "kind": "duplicate",
+        "behavior": "The second one goes to review, reason \"possible duplicate\"",
+        "duplicate_of": "doc-22",
+        "note": "same receipt as doc-22, sent again"
+      }
+    }
+  ]
+}

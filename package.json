@@ -1,0 +1,19 @@
+{
+  "name": "receipts-to-expense-report",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Forwarded receipts and invoices become an expense report in Google Sheets (n8n + Claude), with per-field confidence and a review queue.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "check:ground-truth": "node scripts/check-ground-truth.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}
