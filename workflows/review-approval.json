@@ -1,0 +1,185 @@
+{
+  "id": "reviewApproval01",
+  "name": "WF-3 review-approval",
+  "nodes": [
+    {
+      "id": "wf3-1",
+      "name": "Every minute",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wf3-2",
+      "name": "Read sheet",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8eVXNx6ay7h5pcpn",
+          "name": "Google Sheets (demo)"
+        }
+      },
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $env.GOOGLE_SHEET_ID }}/values:batchGet?ranges=Review&ranges='Expense report'!1:1&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER",
+        "options": {}
+      }
+    },
+    {
+      "id": "wf3-3",
+      "name": "Approved rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// WF-3 (DT-02, RF-10, D-05): the Review rows the reviewer approved, shaped as Expense report rows.\n// Read with UNFORMATTED_VALUE + SERIAL_NUMBER, so a date the reviewer typed comes back as a serial number.\nconst [review, expense] = $json.valueRanges ?? [];\nconst [rHead = [], ...rRows] = review?.values ?? [];\nconst eHead = expense?.values?.[0] ?? [];\nconst missing = ['approved', ...eHead.filter(n => n !== 'reviewed')].filter(n => !rHead.includes(n));\nif (eHead.length === 0 || !eHead.includes('reviewed') || missing.length) {\n  throw new Error(`Sheet header does not match DT-07: ${missing.length ? `Review lacks ${missing.join(', ')}` : 'Expense report header'}`);\n}\nconst col = Object.fromEntries(rHead.map((n, i) => [n, i]));\nconst AMOUNTS = ['subtotal', 'tax', 'total'];\nconst text = v => (v === null || v === undefined ? '' : String(v).trim());\nconst isoDate = serial => new Date(Math.round((serial - 25569) * 86400000)).toISOString().slice(0, 10);\nconst value = (name, v) => {\n  if (name === 'date' && typeof v === 'number') return isoDate(v);\n  if (AMOUNTS.includes(name)) {\n    if (typeof v === 'number') return v;\n    const s = text(v);\n    const n = Number(s.replace(/[$,\\s]/g, ''));\n    return s && Number.isFinite(n) ? n : s; // a correction typed as text still sums in the Summary\n  }\n  return text(v); // document_number typed as 41290 stays the text \"41290\"\n};\nconst rows = [];\nrRows.forEach((r, i) => {\n  const a = r[col.approved];\n  if (a !== true && text(a).toUpperCase() !== 'TRUE') return;\n  if (!r.some((v, j) => j !== col.approved && text(v) !== '')) return; // box checked on an empty line\n  rows.push({\n    line: i + 2,\n    source: text(r[col.source]),\n    values: eHead.map(n => (n === 'reviewed' ? 'yes' : value(n, r[col[n]]))),\n  });\n});\nreturn rows.length ? [{ json: { rows } }] : []; // nothing approved: the run stops here\n"
+      }
+    },
+    {
+      "id": "wf3-4",
+      "name": "Sheet tabs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8eVXNx6ay7h5pcpn",
+          "name": "Google Sheets (demo)"
+        }
+      },
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $env.GOOGLE_SHEET_ID }}?fields=sheets.properties(sheetId,title)",
+        "options": {}
+      }
+    },
+    {
+      "id": "wf3-5",
+      "name": "Move request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// One spreadsheets:batchUpdate, applied all or nothing: append to the Expense report, then delete the Review\n// rows bottom-up (each delete keeps the line numbers above it valid). A failure moves nothing and the next\n// minute retries; a row is never copied without being deleted, nor deleted without being copied.\nconst props = ($json.sheets ?? []).map(s => s.properties);\nconst sheetId = title => {\n  const p = props.find(x => x.title === title);\n  if (!p) throw new Error(`Sheet tab not found: ${title}`);\n  return p.sheetId;\n};\nconst { rows } = $('Approved rows').first().json;\nconst cell = v => (typeof v === 'number' ? { userEnteredValue: { numberValue: v } }\n  : v === '' ? {} : { userEnteredValue: { stringValue: String(v) } }); // stringValue = RAW, like the T4-02 writes\nconst review = sheetId('Review');\nconst requests = [\n  { appendCells: { sheetId: sheetId('Expense report'), rows: rows.map(r => ({ values: r.values.map(cell) })), fields: 'userEnteredValue' } },\n  ...rows.map(r => r.line).sort((a, b) => b - a).map(line => ({\n    deleteDimension: { range: { sheetId: review, dimension: 'ROWS', startIndex: line - 1, endIndex: line } },\n  })),\n];\nreturn [{ json: { moved: rows.map(r => ({ line: r.line, source: r.source })), body: { requests } } }];\n"
+      }
+    },
+    {
+      "id": "wf3-6",
+      "name": "Move rows",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8eVXNx6ay7h5pcpn",
+          "name": "Google Sheets (demo)"
+        }
+      },
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $env.GOOGLE_SHEET_ID }}:batchUpdate",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Every minute": {
+      "main": [
+        [
+          {
+            "node": "Read sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read sheet": {
+      "main": [
+        [
+          {
+            "node": "Approved rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved rows": {
+      "main": [
+        [
+          {
+            "node": "Sheet tabs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheet tabs": {
+      "main": [
+        [
+          {
+            "node": "Move request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Move request": {
+      "main": [
+        [
+          {
+            "node": "Move rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
