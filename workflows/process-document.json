@@ -1,0 +1,245 @@
+{
+  "id": "processDocument1",
+  "name": "WF-2 process-document",
+  "nodes": [
+    {
+      "id": "wf2-input",
+      "name": "Input",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "notes": "Contract (called by WF-1 and WF-4, one item per document):\n- binary `data`: the file (PNG, JPG or PDF), with fileName and mimeType\n- json `trip`: {code, start_date, end_date} from the Trips tab, or null\n- json `seen`: documents already recorded, for the duplicate rule (T2-02)\nReturns: file_name, trip, model, stop_reason, fields, scores, usage, duration_ms.",
+      "notesInFlow": true,
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "wf2-b64",
+      "name": "To base64",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "binaryToPropery",
+        "binaryPropertyName": "data",
+        "destinationKey": "b64",
+        "options": {
+          "keepSource": "both"
+        }
+      }
+    },
+    {
+      "id": "wf2-build",
+      "name": "Build request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "t201-01",
+              "name": "started_at",
+              "value": "={{ Date.now() }}",
+              "type": "number"
+            },
+            {
+              "id": "t201-02",
+              "name": "file_name",
+              "value": "={{ $binary.data.fileName }}",
+              "type": "string"
+            },
+            {
+              "id": "t201-03",
+              "name": "mime_type",
+              "value": "={{ $binary.data.mimeType }}",
+              "type": "string"
+            },
+            {
+              "id": "t201-04",
+              "name": "system_prompt",
+              "value": "You extract expense data from one receipt or invoice.\nFill every field only from what the document shows. If a field is not in the document, or you cannot read it, return null for its value. Never guess, compute or invent a value.\nAmounts are plain numbers in the document's currency, without symbols.\ncategory is one of: Lodging (hotels, short stays), Airfare (flights, airline fees), Ground transport (taxi, ride-hailing, train, bus, car rental, parking, tolls), Meals (restaurants, cafes, food), Other (anything else).\nconfidence is your probability, from 0 to 1, that the value is correct. Lower it when the text is faded, cut, ambiguous or inconsistent. For a null value, it is how sure you are that the document does not show the field.",
+              "type": "string"
+            },
+            {
+              "id": "t201-05",
+              "name": "schema",
+              "value": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"date\": {\n      \"type\": \"object\",\n      \"description\": \"Date of the expense (not of the e-mail), YYYY-MM-DD\",\n      \"properties\": {\n        \"value\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"confidence\": {\n          \"type\": \"number\",\n          \"description\": \"Probability that value is correct, from 0 to 1\"\n        }\n      },\n      \"required\": [\n        \"value\",\n        \"confidence\"\n      ],\n      \"additionalProperties\": false\n    },\n    \"merchant\": {\n      \"type\": \"object\",\n      \"description\": \"Merchant name as printed\",\n      \"properties\": {\n        \"value\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"confidence\": {\n          \"type\": \"number\",\n          \"description\": \"Probability that value is correct, from 0 to 1\"\n        }\n      },\n      \"required\": [\n        \"value\",\n        \"confidence\"\n      ],\n      \"additionalProperties\": false\n    },\n    \"category\": {\n      \"type\": \"object\",\n      \"description\": \"Expense category\",\n      \"properties\": {\n        \"value\": {\n          \"anyOf\": [\n            {\n              \"type\": \"string\",\n              \"enum\": [\n                \"Lodging\",\n                \"Airfare\",\n                \"Ground transport\",\n                \"Meals\",\n                \"Other\"\n              ]\n            },\n            {\n              \"type\": \"null\"\n            }\n          ]\n        },\n        \"confidence\": {\n          \"type\": \"number\",\n          \"description\": \"Probability that value is correct, from 0 to 1\"\n        }\n      },\n      \"required\": [\n        \"value\",\n        \"confidence\"\n      ],\n      \"additionalProperties\": false\n    },\n    \"subtotal\": {\n      \"type\": \"object\",\n      \"description\": \"Amount before tax\",\n      \"properties\": {\n        \"value\": {\n          \"type\": [\n            \"number\",\n            \"null\"\n          ]\n        },\n        \"confidence\": {\n          \"type\": \"number\",\n          \"description\": \"Probability that value is correct, from 0 to 1\"\n        }\n      },\n      \"required\": [\n        \"value\",\n        \"confidence\"\n      ],\n      \"additionalProperties\": false\n    },\n    \"tax\": {\n      \"type\": \"object\",\n      \"description\": \"Tax amount; 0 when the document shows zero tax; null when it shows no tax line\",\n      \"properties\": {\n        \"value\": {\n          \"type\": [\n            \"number\",\n            \"null\"\n          ]\n        },\n        \"confidence\": {\n          \"type\": \"number\",\n          \"description\": \"Probability that value is correct, from 0 to 1\"\n        }\n      },\n      \"required\": [\n        \"value\",\n        \"confidence\"\n      ],\n      \"additionalProperties\": false\n    },\n    \"total\": {\n      \"type\": \"object\",\n      \"description\": \"Amount paid\",\n      \"properties\": {\n        \"value\": {\n          \"type\": [\n            \"number\",\n            \"null\"\n          ]\n        },\n        \"confidence\": {\n          \"type\": \"number\",\n          \"description\": \"Probability that value is correct, from 0 to 1\"\n        }\n      },\n      \"required\": [\n        \"value\",\n        \"confidence\"\n      ],\n      \"additionalProperties\": false\n    },\n    \"payment_method\": {\n      \"type\": \"object\",\n      \"description\": \"Payment method as printed, e.g. a masked card; null when not shown\",\n      \"properties\": {\n        \"value\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"confidence\": {\n          \"type\": \"number\",\n          \"description\": \"Probability that value is correct, from 0 to 1\"\n        }\n      },\n      \"required\": [\n        \"value\",\n        \"confidence\"\n      ],\n      \"additionalProperties\": false\n    },\n    \"document_number\": {\n      \"type\": \"object\",\n      \"description\": \"Invoice, receipt, ticket or folio number as printed\",\n      \"properties\": {\n        \"value\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"confidence\": {\n          \"type\": \"number\",\n          \"description\": \"Probability that value is correct, from 0 to 1\"\n        }\n      },\n      \"required\": [\n        \"value\",\n        \"confidence\"\n      ],\n      \"additionalProperties\": false\n    }\n  },\n  \"required\": [\n    \"date\",\n    \"merchant\",\n    \"category\",\n    \"subtotal\",\n    \"tax\",\n    \"total\",\n    \"payment_method\",\n    \"document_number\"\n  ],\n  \"additionalProperties\": false\n}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {
+          "stripBinary": true
+        }
+      }
+    },
+    {
+      "id": "wf2-claude",
+      "name": "Claude",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        660,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "claudeApiDemo001",
+          "name": "Claude API (demo)"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2026-10-21"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  model: $env.CLAUDE_MODEL,\n  max_tokens: 16000,\n  system: $json.system_prompt,\n  output_config: {\n    effort: $env.CLAUDE_EFFORT,\n    format: { type: 'json_schema', schema: $json.schema }\n  },\n  messages: [{ role: 'user', content: [\n    $json.mime_type === 'application/pdf'\n      ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: $json.b64 } }\n      : { type: 'image', source: { type: 'base64', media_type: $json.mime_type, data: $json.b64 } },\n    { type: 'text', text: 'Extract the expense fields from this document.' }\n  ]}]\n}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "wf2-result",
+      "name": "Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "t201-11",
+              "name": "file_name",
+              "value": "={{ $('Build request').item.json.file_name }}",
+              "type": "string"
+            },
+            {
+              "id": "t201-12",
+              "name": "trip",
+              "value": "={{ $('Input').item.json.trip ?? null }}",
+              "type": "object"
+            },
+            {
+              "id": "t201-13",
+              "name": "model",
+              "value": "={{ $json.model }}",
+              "type": "string"
+            },
+            {
+              "id": "t201-14",
+              "name": "stop_reason",
+              "value": "={{ $json.stop_reason }}",
+              "type": "string"
+            },
+            {
+              "id": "t201-15",
+              "name": "fields",
+              "value": "={{ Object.fromEntries(Object.entries(JSON.parse($json.content.find(b => b.type === 'text').text)).map(([k, f]) => [k, f.value])) }}",
+              "type": "object"
+            },
+            {
+              "id": "t201-16",
+              "name": "scores",
+              "value": "={{ Object.fromEntries(Object.entries(JSON.parse($json.content.find(b => b.type === 'text').text)).map(([k, f]) => [k, f.confidence])) }}",
+              "type": "object"
+            },
+            {
+              "id": "t201-17",
+              "name": "usage",
+              "value": "={{ $json.usage }}",
+              "type": "object"
+            },
+            {
+              "id": "t201-18",
+              "name": "duration_ms",
+              "value": "={{ Date.now() - $('Build request').item.json.started_at }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Input": {
+      "main": [
+        [
+          {
+            "node": "To base64",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "To base64": {
+      "main": [
+        [
+          {
+            "node": "Build request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build request": {
+      "main": [
+        [
+          {
+            "node": "Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "active": false
+}
