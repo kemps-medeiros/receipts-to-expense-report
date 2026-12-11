@@ -1,0 +1,757 @@
+{
+  "id": "intakeGmail00001",
+  "name": "WF-1 intake-gmail",
+  "nodes": [
+    {
+      "id": "wf1-01",
+      "name": "Every minute",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "wf1-02",
+      "name": "Get mail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        220,
+        0
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GlJBNnVUyBBWrkHa",
+          "name": "Gmail (demo)"
+        }
+      },
+      "parameters": {
+        "operation": "getAll",
+        "limit": 3,
+        "simple": false,
+        "filters": {
+          "q": "has:attachment -label:processed"
+        },
+        "options": {
+          "downloadAttachments": true
+        }
+      }
+    },
+    {
+      "id": "wf1-03",
+      "name": "Labels",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GlJBNnVUyBBWrkHa",
+          "name": "Gmail (demo)"
+        }
+      },
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/labels",
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "wf1-04",
+      "name": "Processed label",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// The Gmail label `processed` is the queue (DT-02): only it takes an e-mail out of the search.\nconst label = ($json.labels ?? []).find(l => l.name === 'processed');\nreturn [{ json: { id: label?.id ?? null } }];\n"
+      }
+    },
+    {
+      "id": "wf1-05",
+      "name": "Label exists",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "wf1-05-c",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "wf1-06",
+      "name": "Create label",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        120
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GlJBNnVUyBBWrkHa",
+          "name": "Gmail (demo)"
+        }
+      },
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "url": "https://gmail.googleapis.com/gmail/v1/users/me/labels",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"name\": \"processed\", \"labelListVisibility\": \"labelShow\", \"messageListVisibility\": \"show\"}",
+        "options": {}
+      }
+    },
+    {
+      "id": "wf1-07",
+      "name": "Attachments",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// One item per attachment (RF-01), oldest e-mail first, so a re-sent receipt is the one flagged (R-06).\n// Each item carries what the sheet needs: Gmail message id + file name (RF-12), received_at and the\n// trip code read from the subject (RF-02, D-06). `last` marks the e-mail's last attachment: the label goes on after it.\nconst labelId = $json.id;\nif (!labelId) throw new Error('Gmail label \"processed\" not found or not created');\nconst when = m => { const t = Date.parse(m.json.date ?? ''); return Number.isFinite(t) ? t : Date.now(); };\nconst mails = $('Get mail').all().filter(m => m.json.id).sort((a, b) => when(a) - when(b));\nconst index = k => Number(k.match(/(\\d+)$/)?.[1] ?? 0);\nconst items = [];\nfor (const m of mails) {\n  const subject = String(m.json.subject ?? '');\n  const code = subject.match(/\\bTrip:\\s*([A-Za-z0-9][A-Za-z0-9-]*)/i)?.[1]?.toUpperCase() ?? null;\n  const base = { message_id: m.json.id, subject, trip_code: code, received_at: new Date(when(m)).toISOString(), label_id: labelId };\n  const keys = Object.keys(m.binary ?? {}).sort((a, b) => index(a) - index(b));\n  if (keys.length === 0) {\n    // Matched has:attachment but nothing came down: WF-2 records it as a read failure (RF-07), never dropped.\n    items.push({ json: { ...base, file_name: null, last: true } });\n    continue;\n  }\n  keys.forEach((k, i) => items.push({\n    json: { ...base, file_name: m.binary[k].fileName ?? k, last: i === keys.length - 1 },\n    binary: { data: m.binary[k] }, // WF-2 reads the file from binary `data`\n  }));\n}\nreturn items;\n"
+      }
+    },
+    {
+      "id": "wf1-08",
+      "name": "Each attachment",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "wf1-09",
+      "name": "Read sheet",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        100
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8eVXNx6ay7h5pcpn",
+          "name": "Google Sheets (demo)"
+        }
+      },
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $env.GOOGLE_SHEET_ID }}/values:batchGet?ranges=Trips&ranges='Expense report'&ranges=Review&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER",
+        "options": {}
+      }
+    },
+    {
+      "id": "wf1-10",
+      "name": "WF-2 input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        100
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// WF-2 contract (DT-02): binary `data`, `trip` ({code, start_date, end_date} or null, R-07) and `seen`\n// (the documents already in the sheet, R-06). The sheet is read again for every attachment, so a receipt\n// sent twice in the same run is still caught.\nconst mail = $('Each attachment').first();\nconst [trips, expense, review] = $json.valueRanges ?? [];\nconst table = (vr, need, tab) => {\n  const [head = [], ...rows] = vr?.values ?? [];\n  const missing = need.filter(n => !head.includes(n));\n  if (missing.length) throw new Error(`${tab} header does not match DT-07: missing ${missing.join(', ')}`);\n  return rows.map(r => Object.fromEntries(head.map((n, i) => [n, r[i]])));\n};\nconst text = v => (v === null || v === undefined ? '' : String(v).trim());\nconst iso = v => (typeof v === 'number' ? new Date(Math.round((v - 25569) * 86400000)).toISOString().slice(0, 10) : text(v));\nconst SEEN = ['date', 'merchant', 'total', 'document_number'];\n\nconst code = mail.json.trip_code;\nconst row = code ? table(trips, ['trip_code', 'start_date', 'end_date'], 'Trips').find(r => text(r.trip_code).toUpperCase() === code) : null;\nconst trip = row ? { code: text(row.trip_code), start_date: iso(row.start_date), end_date: iso(row.end_date) } : null;\nconst seen = [...table(expense, SEEN, 'Expense report'), ...table(review, SEEN, 'Review')]\n  .filter(r => SEEN.some(f => text(r[f]) !== ''))\n  .map(r => ({ date: iso(r.date), merchant: text(r.merchant), total: r.total ?? '', document_number: text(r.document_number) }));\n\nreturn [{ json: { trip, seen }, binary: mail.binary ?? {} }];\n"
+      }
+    },
+    {
+      "id": "wf1-11",
+      "name": "WF-2",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        2200,
+        100
+      ],
+      "parameters": {
+        "source": "database",
+        "mode": "each",
+        "workflowId": {
+          "__rl": true,
+          "value": "processDocument1",
+          "mode": "id"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "wf1-12",
+      "name": "Mail info",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        100
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// What the write fragment (T4-02) needs besides the WF-2 result: source (RF-12), received_at and the raw\n// trip code, shown in the Review when the trip is unknown (R-07).\nconst mail = $('Each attachment').first().json;\nreturn $input.all().map(i => ({ json: {\n  ...i.json,\n  source: `${mail.message_id} / ${mail.file_name ?? 'no attachment'}`,\n  received_at: mail.received_at,\n  trip_code: mail.trip_code,\n} }));\n"
+      }
+    },
+    {
+      "id": "t402-route",
+      "name": "Route",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "t402-route-1",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "expense",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "RF-08/RF-09: status expense (no field below the threshold, no rule) -> Expense report; anything else, failures included (RF-07) -> Review."
+    },
+    {
+      "id": "t402-exp",
+      "name": "Expense row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Expense report row (DT-07, RF-08): status expense, written as not reviewed.\nconst FIELDS = ['date', 'merchant', 'category', 'subtotal', 'tax', 'total', 'payment_method', 'document_number'];\nconst AMOUNTS = ['subtotal', 'tax', 'total'];\nconst fields = $json.fields ?? {};\n// Empty stays empty; amounts become numbers (Summary sums them); everything else is text.\nconst cell = k => {\n  const v = fields[k];\n  if (v === null || v === undefined || String(v).trim() === '') return '';\n  if (AMOUNTS.includes(k)) {\n    const n = Number(v);\n    return Number.isFinite(n) ? n : String(v);\n  }\n  return String(v);\n};\nconst values = Object.fromEntries(FIELDS.map(k => [k, cell(k)]));\nconst trip = String($json.trip?.code ?? $json.trip_code ?? '');\nconst source = String($json.source ?? $json.file_name ?? ''); // RF-12: Gmail message id / attachment name\n\nreturn { json: { trip, ...values, reviewed: 'no', source } };\n"
+      }
+    },
+    {
+      "id": "t402-rev",
+      "name": "Review row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        200
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Review row (DT-07, RF-09): the 8 fields, short reasons, unchecked approval, source and the 8 scores.\n// The sheet paints a field amber when its score (column N onwards) is below the threshold.\nconst FIELDS = ['date', 'merchant', 'category', 'subtotal', 'tax', 'total', 'payment_method', 'document_number'];\nconst AMOUNTS = ['subtotal', 'tax', 'total'];\nconst fields = $json.fields ?? {};\n// Empty stays empty; amounts become numbers (Summary sums them); everything else is text.\nconst cell = k => {\n  const v = fields[k];\n  if (v === null || v === undefined || String(v).trim() === '') return '';\n  if (AMOUNTS.includes(k)) {\n    const n = Number(v);\n    return Number.isFinite(n) ? n : String(v);\n  }\n  return String(v);\n};\nconst values = Object.fromEntries(FIELDS.map(k => [k, cell(k)]));\nconst trip = String($json.trip?.code ?? $json.trip_code ?? '');\nconst source = String($json.source ?? $json.file_name ?? ''); // RF-12: Gmail message id / attachment name\n\nconst scores = $json.scores ?? {};\nconst score = k => {\n  const n = Number(scores[k]);\n  return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;\n};\nconst raw = $json.received_at;\nconst at = raw ? DateTime.fromISO(String(raw)) : DateTime.now();\nconst tz = $env.GENERIC_TIMEZONE || 'America/Sao_Paulo';\nconst received_at = at.isValid ? at.setZone(tz).toFormat('yyyy-MM-dd HH:mm:ss') : String(raw);\n// RF-09: a short reason always. WF-2 explains rules in `reasons`; a field only scored low by the model gets\n// \"low score: <fields>\" (fields a reason already names, and read failures, are left out).\nconst given = Array.isArray($json.reasons) ? $json.reasons.map(String) : [];\nconst low = (Array.isArray($json.low_score_fields) ? $json.low_score_fields : [])\n  .filter(f => !given.some(r => r === f || r.startsWith(f + ' ')));\nconst reasons = [...given, ...(low.length && !$json.failed ? [`low score: ${low.join(', ')}`] : [])].join('; ');\nreturn {\n  json: {\n    received_at, trip, ...values, reasons, approved: false, source,\n    ...Object.fromEntries(FIELDS.map(k => [`score_${k}`, score(k)])),\n  },\n};\n"
+      }
+    },
+    {
+      "id": "t402-app-exp",
+      "name": "Append Expense report",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3080,
+        0
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.GOOGLE_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Expense report"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8eVXNx6ay7h5pcpn",
+          "name": "Google Sheets (demo)"
+        }
+      }
+    },
+    {
+      "id": "t402-rev-read",
+      "name": "Review last line",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3080,
+        200
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8eVXNx6ay7h5pcpn",
+          "name": "Google Sheets (demo)"
+        }
+      },
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "options": {},
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $env.GOOGLE_SHEET_ID }}/values:batchGet?ranges=Review!1:1&ranges=Review!A:A&valueRenderOption=UNFORMATTED_VALUE"
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "t402-rev-cells",
+      "name": "Review cells",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3300,
+        200
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Review cells: one values:batchUpdate for every Review row of this run, so two rows never get the same line.\n// Next line = after the last filled received_at (column A); the checkbox column reads FALSE down to row 1000.\nconst [header, colA] = $json.valueRanges ?? [];\nconst names = header?.values?.[0] ?? [];\nconst rows = $('Review row').all().map(i => i.json);\nconst missing = [...new Set(rows.flatMap(r => Object.keys(r)))].filter(k => !names.includes(k));\nif (names.length === 0 || missing.length) throw new Error(`Review header does not match DT-07: missing ${missing.join(', ') || 'header'}`);\nconst letter = n => (n > 26 ? letter(Math.floor((n - 1) / 26)) : '') + String.fromCharCode(65 + ((n - 1) % 26));\nlet line = (colA?.values ?? []).length + 1;\nconst data = rows.map(r => {\n  const range = `Review!A${line}:${letter(names.length)}${line}`;\n  line += 1;\n  return { range, values: [names.map(n => r[n] ?? '')] };\n});\nreturn [{ json: { body: { valueInputOption: 'RAW', data } } }];\n"
+      }
+    },
+    {
+      "id": "t402-app-rev",
+      "name": "Append Review",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3520,
+        200
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8eVXNx6ay7h5pcpn",
+          "name": "Google Sheets (demo)"
+        }
+      },
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "options": {},
+        "method": "POST",
+        "url": "=https://sheets.googleapis.com/v4/spreadsheets/{{ $env.GOOGLE_SHEET_ID }}/values:batchUpdate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}"
+      }
+    },
+    {
+      "id": "wf1-13",
+      "name": "Next",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3740,
+        100
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Written. After the e-mail's last attachment, the label goes on (also when WF-2 failed: RF-07 wrote it to the Review).\nconst mail = $('Each attachment').first().json;\nreturn [{ json: { message_id: mail.message_id, label_id: mail.label_id, last: mail.last === true } }];\n"
+      }
+    },
+    {
+      "id": "wf1-14",
+      "name": "Last of e-mail",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3960,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "wf1-14-c",
+              "leftValue": "={{ $json.last }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "wf1-15",
+      "name": "Mark processed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4180,
+        0
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GlJBNnVUyBBWrkHa",
+          "name": "Gmail (demo)"
+        }
+      },
+      "parameters": {
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "gmailOAuth2",
+        "url": "=https://gmail.googleapis.com/gmail/v1/users/me/messages/{{ $json.message_id }}/modify",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ addLabelIds: [$json.label_id] }) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Route": {
+      "main": [
+        [
+          {
+            "node": "Expense row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Review row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expense row": {
+      "main": [
+        [
+          {
+            "node": "Append Expense report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review row": {
+      "main": [
+        [
+          {
+            "node": "Review last line",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review last line": {
+      "main": [
+        [
+          {
+            "node": "Review cells",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review cells": {
+      "main": [
+        [
+          {
+            "node": "Append Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every minute": {
+      "main": [
+        [
+          {
+            "node": "Get mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get mail": {
+      "main": [
+        [
+          {
+            "node": "Labels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Labels": {
+      "main": [
+        [
+          {
+            "node": "Processed label",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processed label": {
+      "main": [
+        [
+          {
+            "node": "Label exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create label": {
+      "main": [
+        [
+          {
+            "node": "Attachments",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attachments": {
+      "main": [
+        [
+          {
+            "node": "Each attachment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read sheet": {
+      "main": [
+        [
+          {
+            "node": "WF-2 input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF-2 input": {
+      "main": [
+        [
+          {
+            "node": "WF-2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF-2": {
+      "main": [
+        [
+          {
+            "node": "Mail info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mail info": {
+      "main": [
+        [
+          {
+            "node": "Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Next": {
+      "main": [
+        [
+          {
+            "node": "Last of e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark processed": {
+      "main": [
+        [
+          {
+            "node": "Each attachment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label exists": {
+      "main": [
+        [
+          {
+            "node": "Attachments",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create label",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Each attachment": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Read sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Expense report": {
+      "main": [
+        [
+          {
+            "node": "Next",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Review": {
+      "main": [
+        [
+          {
+            "node": "Next",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Last of e-mail": {
+      "main": [
+        [
+          {
+            "node": "Mark processed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Each attachment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
