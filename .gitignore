@@ -1,0 +1,21 @@
+# Specs e configuração do agente: privados, versionados no repo receipts-to-expense-report-docs
+/docs/
+/CLAUDE.md
+/.claude
+
+# Segredos
+.env
+.env.*
+!.env.example
+*.pem
+*credentials*.json
+*service-account*.json
+
+# Node
+node_modules/
+dist/
+
+# Saídas locais
+eval/results/*.local.*
+*.log
+.DS_Store
