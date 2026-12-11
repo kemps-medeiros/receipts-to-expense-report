@@ -13,7 +13,8 @@
     "preview:templates": "node scripts/preview-templates.ts",
     "typecheck": "tsc --noEmit",
     "generate:samples": "node scripts/generate-samples.ts",
-    "eval": "node scripts/eval.ts"
+    "eval": "node scripts/eval.ts",
+    "setup": "node scripts/setup.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
