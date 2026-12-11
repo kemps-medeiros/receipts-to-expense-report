@@ -45,7 +45,9 @@ services:
       CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-opus-5-5}
       CLAUDE_EFFORT: ${CLAUDE_EFFORT:-medium}
       CONFIDENCE_THRESHOLD: ${CONFIDENCE_THRESHOLD:-0.80}
-      # O n8n bloqueia $env nos nós por padrão; os workflows leem as 3 variáveis acima por $env.
+      # Planilha de destino (DT-06), lida pelos workflows por $env.
+      GOOGLE_SHEET_ID: ${GOOGLE_SHEET_ID:-}
+      # O n8n bloqueia $env nos nós por padrão; os workflows leem as variáveis acima por $env.
       # Libera a leitura de todo o ambiente do contêiner: aceitável aqui porque o n8n só escuta
       # em 127.0.0.1 e só roda os workflows deste repositório.
       N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
