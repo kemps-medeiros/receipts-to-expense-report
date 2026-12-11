@@ -1,0 +1,2607 @@
+{
+  "generated_at": "2026-12-11T18:48:15.012Z",
+  "date": "2026-12-11",
+  "source": "webhook",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "threshold": 0.8,
+  "ground_truth": {
+    "file": "data/ground-truth.json",
+    "sha256": "399d276d115dd381c71a7cf2e3fc494252ce8323eb806c2f8d3364d224112e5b"
+  },
+  "criterion": {
+    "rule": "D-09",
+    "min_field_accuracy": 0.9,
+    "max_silent_errors": 0
+  },
+  "verdict": "PASS",
+  "checks": {
+    "accuracy": true,
+    "silent_errors": true,
+    "all_documents_answered": true
+  },
+  "metrics": {
+    "documents": 30,
+    "fields_total": 240,
+    "fields_correct": 240,
+    "field_accuracy": 1,
+    "silent_errors": 0,
+    "documents_to_review": 4,
+    "review_rate": 0.13333333333333333,
+    "documents_failed": 0,
+    "documents_without_answer": 0,
+    "avg_round_trip_ms": 2652.4666666666667,
+    "avg_wf2_duration_ms": 2519.0666666666666,
+    "input_tokens": 88577,
+    "output_tokens": 6097,
+    "cost_total_usd": 0.47624800000000006,
+    "avg_cost_per_document_usd": 0.015874933333333334,
+    "prices_usd_per_mtok": {
+      "checked": "2026-11",
+      "input": 4,
+      "output": 20
+    }
+  },
+  "warnings": [],
+  "silent_errors": [],
+  "wrong_fields": [],
+  "without_answer": [],
+  "routing_mismatches": [
+    {
+      "document": "doc-16",
+      "hard_case": "tax_missing",
+      "expected_route": "review",
+      "route": "expense_report",
+      "reasons": [],
+      "low_score_fields": [],
+      "missing_low_score_fields": [
+        "tax"
+      ]
+    },
+    {
+      "document": "doc-24",
+      "hard_case": "ambiguous_merchant",
+      "expected_route": "review",
+      "route": "expense_report",
+      "reasons": [],
+      "low_score_fields": [],
+      "missing_low_score_fields": [
+        "merchant"
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc-01",
+      "file": "doc-01.pdf",
+      "trip": "CHI-0312",
+      "http_status": 200,
+      "round_trip_ms": 3036,
+      "error": null,
+      "response": {
+        "file_name": "doc-01.pdf",
+        "trip": {
+          "code": "CHI-0312",
+          "start_date": "2027-03-10",
+          "end_date": "2027-03-14"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-03-10",
+          "merchant": "Kestrelwing Air",
+          "category": "Airfare",
+          "subtotal": 286,
+          "tax": 37.42,
+          "total": 323.42,
+          "payment_method": "Card ****4821",
+          "document_number": "TKT-7714209381"
+        },
+        "scores": {
+          "date": 0.85,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.93,
+          "tax": 0.85,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.95
+        },
+        "usage": {
+          "input_tokens": 3616,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 3616,
+              "output_tokens": 193,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 193,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2393,
+        "llm_scores": {
+          "date": 0.85,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.93,
+          "tax": 0.85,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.95
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-02",
+      "file": "doc-02.png",
+      "trip": "CHI-0312",
+      "http_status": 200,
+      "round_trip_ms": 2763,
+      "error": null,
+      "response": {
+        "file_name": "doc-02.png",
+        "trip": {
+          "code": "CHI-0312",
+          "start_date": "2027-03-10",
+          "end_date": "2027-03-14"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-03-10",
+          "merchant": "Greyfin Taxi Co.",
+          "category": "Ground transport",
+          "subtotal": 42.5,
+          "tax": 0,
+          "total": 42.5,
+          "payment_method": "Card ****4821",
+          "document_number": "TRIP-88213"
+        },
+        "scores": {
+          "date": 0.88,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.95,
+          "tax": 0.95,
+          "total": 0.97,
+          "payment_method": 0.95,
+          "document_number": 0.93
+        },
+        "usage": {
+          "input_tokens": 2556,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 2556,
+              "output_tokens": 194,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 194,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2590,
+        "llm_scores": {
+          "date": 0.88,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.95,
+          "tax": 0.95,
+          "total": 0.97,
+          "payment_method": 0.95,
+          "document_number": 0.93
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-03",
+      "file": "doc-03.pdf",
+      "trip": "CHI-0312",
+      "http_status": 200,
+      "round_trip_ms": 3454,
+      "error": null,
+      "response": {
+        "file_name": "doc-03.pdf",
+        "trip": {
+          "code": "CHI-0312",
+          "start_date": "2027-03-10",
+          "end_date": "2027-03-14"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-03-14",
+          "merchant": "Ashgrove Suites",
+          "category": "Lodging",
+          "subtotal": 756,
+          "tax": 131.54,
+          "total": 887.54,
+          "payment_method": "Card ****4821",
+          "document_number": "INV-20931"
+        },
+        "scores": {
+          "date": 0.85,
+          "merchant": 0.98,
+          "category": 0.99,
+          "subtotal": 0.98,
+          "tax": 0.98,
+          "total": 0.99,
+          "payment_method": 0.97,
+          "document_number": 0.97
+        },
+        "usage": {
+          "input_tokens": 3653,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 3653,
+              "output_tokens": 190,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 190,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 3359,
+        "llm_scores": {
+          "date": 0.85,
+          "merchant": 0.98,
+          "category": 0.99,
+          "subtotal": 0.98,
+          "tax": 0.98,
+          "total": 0.99,
+          "payment_method": 0.97,
+          "document_number": 0.97
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-04",
+      "file": "doc-04.png",
+      "trip": "CHI-0312",
+      "http_status": 200,
+      "round_trip_ms": 2577,
+      "error": null,
+      "response": {
+        "file_name": "doc-04.png",
+        "trip": {
+          "code": "CHI-0312",
+          "start_date": "2027-03-10",
+          "end_date": "2027-03-14"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-03-11",
+          "merchant": "Brindle & Rye Kitchen",
+          "category": "Meals",
+          "subtotal": 64.8,
+          "tax": 6.64,
+          "total": 71.44,
+          "payment_method": "Card ****4821",
+          "document_number": "CHK-4417"
+        },
+        "scores": {
+          "date": 0.9,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.97,
+          "tax": 0.97,
+          "total": 0.97,
+          "payment_method": 0.95,
+          "document_number": 0.95
+        },
+        "usage": {
+          "input_tokens": 2490,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 2490,
+              "output_tokens": 194,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 194,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2457,
+        "llm_scores": {
+          "date": 0.9,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.97,
+          "tax": 0.97,
+          "total": 0.97,
+          "payment_method": 0.95,
+          "document_number": 0.95
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-05",
+      "file": "doc-05.png",
+      "trip": "CHI-0312",
+      "http_status": 200,
+      "round_trip_ms": 2547,
+      "error": null,
+      "response": {
+        "file_name": "doc-05.png",
+        "trip": {
+          "code": "CHI-0312",
+          "start_date": "2027-03-10",
+          "end_date": "2027-03-14"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-03-12",
+          "merchant": "Fernkettle Coffee",
+          "category": "Meals",
+          "subtotal": 9.75,
+          "tax": 1,
+          "total": 10.75,
+          "payment_method": null,
+          "document_number": "0312-0087"
+        },
+        "scores": {
+          "date": 0.93,
+          "merchant": 0.97,
+          "category": 0.95,
+          "subtotal": 0.96,
+          "tax": 0.95,
+          "total": 0.97,
+          "payment_method": 0.9,
+          "document_number": 0.92
+        },
+        "usage": {
+          "input_tokens": 2424,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 2424,
+              "output_tokens": 185,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 185,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2387,
+        "llm_scores": {
+          "date": 0.93,
+          "merchant": 0.97,
+          "category": 0.95,
+          "subtotal": 0.96,
+          "tax": 0.95,
+          "total": 0.97,
+          "payment_method": 0.9,
+          "document_number": 0.92
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-06",
+      "file": "doc-06.png",
+      "trip": "CHI-0312",
+      "http_status": 200,
+      "round_trip_ms": 3580,
+      "error": null,
+      "response": {
+        "file_name": "doc-06.png",
+        "trip": {
+          "code": "CHI-0312",
+          "start_date": "2027-03-10",
+          "end_date": "2027-03-14"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-03-12",
+          "merchant": "Lantern Moth Noodle Bar",
+          "category": "Meals",
+          "subtotal": 48.2,
+          "tax": 4.94,
+          "total": 55.14,
+          "payment_method": "Card ****4821",
+          "document_number": "CHK-1092"
+        },
+        "scores": {
+          "date": 0.85,
+          "merchant": 0.95,
+          "category": 0.97,
+          "subtotal": 0.5,
+          "tax": 0.5,
+          "total": 0.5,
+          "payment_method": 0.93,
+          "document_number": 0.93
+        },
+        "usage": {
+          "input_tokens": 2534,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 2534,
+              "output_tokens": 315,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 315,
+          "output_tokens_details": {
+            "thinking_tokens": 120
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 3435,
+        "llm_scores": {
+          "date": 0.85,
+          "merchant": 0.95,
+          "category": 0.97,
+          "subtotal": 0.85,
+          "tax": 0.7,
+          "total": 0.6,
+          "payment_method": 0.93,
+          "document_number": 0.93
+        },
+        "low_score_fields": [
+          "subtotal",
+          "tax",
+          "total"
+        ],
+        "reasons": [
+          "subtotal + tax ≠ total"
+        ],
+        "threshold": 0.8,
+        "status": "review",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-07",
+      "file": "doc-07.pdf",
+      "trip": "CHI-0312",
+      "http_status": 200,
+      "round_trip_ms": 2465,
+      "error": null,
+      "response": {
+        "file_name": "doc-07.pdf",
+        "trip": {
+          "code": "CHI-0312",
+          "start_date": "2027-03-10",
+          "end_date": "2027-03-14"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-03-13",
+          "merchant": "Velmora Auto Rental",
+          "category": "Ground transport",
+          "subtotal": 128,
+          "tax": 28.48,
+          "total": 156.48,
+          "payment_method": "Card ****4821",
+          "document_number": "RA-5521093"
+        },
+        "scores": {
+          "date": 0.85,
+          "merchant": 0.97,
+          "category": 0.97,
+          "subtotal": 0.96,
+          "tax": 0.9,
+          "total": 0.97,
+          "payment_method": 0.95,
+          "document_number": 0.93
+        },
+        "usage": {
+          "input_tokens": 3629,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 3629,
+              "output_tokens": 193,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 193,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2336,
+        "llm_scores": {
+          "date": 0.85,
+          "merchant": 0.97,
+          "category": 0.97,
+          "subtotal": 0.96,
+          "tax": 0.9,
+          "total": 0.97,
+          "payment_method": 0.95,
+          "document_number": 0.93
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-08",
+      "file": "doc-08.png",
+      "trip": "CHI-0312",
+      "http_status": 200,
+      "round_trip_ms": 3169,
+      "error": null,
+      "response": {
+        "file_name": "doc-08.png",
+        "trip": {
+          "code": "CHI-0312",
+          "start_date": "2027-03-10",
+          "end_date": "2027-03-14"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-03-12",
+          "merchant": "Ironleaf Garage",
+          "category": "Ground transport",
+          "subtotal": 32,
+          "tax": 7.04,
+          "total": 39.04,
+          "payment_method": "Card ****4821",
+          "document_number": "PK-30418"
+        },
+        "scores": {
+          "date": 0.85,
+          "merchant": 0.97,
+          "category": 0.97,
+          "subtotal": 0.97,
+          "tax": 0.96,
+          "total": 0.97,
+          "payment_method": 0.95,
+          "document_number": 0.95
+        },
+        "usage": {
+          "input_tokens": 2468,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 2468,
+              "output_tokens": 271,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 271,
+          "output_tokens_details": {
+            "thinking_tokens": 80
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 3047,
+        "llm_scores": {
+          "date": 0.85,
+          "merchant": 0.97,
+          "category": 0.97,
+          "subtotal": 0.97,
+          "tax": 0.96,
+          "total": 0.97,
+          "payment_method": 0.95,
+          "document_number": 0.95
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-09",
+      "file": "doc-09.png",
+      "trip": "CHI-0312",
+      "http_status": 200,
+      "round_trip_ms": 2319,
+      "error": null,
+      "response": {
+        "file_name": "doc-09.png",
+        "trip": {
+          "code": "CHI-0312",
+          "start_date": "2027-03-10",
+          "end_date": "2027-03-14"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-03-14",
+          "merchant": "Oxbend Cab",
+          "category": "Ground transport",
+          "subtotal": 51.25,
+          "tax": 0,
+          "total": 51.25,
+          "payment_method": "Card ****4821",
+          "document_number": "TRIP-90577"
+        },
+        "scores": {
+          "date": 0.96,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.95,
+          "tax": 0.95,
+          "total": 0.97,
+          "payment_method": 0.95,
+          "document_number": 0.94
+        },
+        "usage": {
+          "input_tokens": 2556,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 2556,
+              "output_tokens": 190,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 190,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2195,
+        "llm_scores": {
+          "date": 0.96,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.95,
+          "tax": 0.95,
+          "total": 0.97,
+          "payment_method": 0.95,
+          "document_number": 0.94
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-10",
+      "file": "doc-10.pdf",
+      "trip": "CHI-0312",
+      "http_status": 200,
+      "round_trip_ms": 2898,
+      "error": null,
+      "response": {
+        "file_name": "doc-10.pdf",
+        "trip": {
+          "code": "CHI-0312",
+          "start_date": "2027-03-10",
+          "end_date": "2027-03-14"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-03-14",
+          "merchant": "Kestrelwing Air",
+          "category": "Airfare",
+          "subtotal": 264,
+          "tax": 35.78,
+          "total": 299.78,
+          "payment_method": "Card ****4821",
+          "document_number": "TKT-7714209562"
+        },
+        "scores": {
+          "date": 0.85,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.93,
+          "tax": 0.85,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.95
+        },
+        "usage": {
+          "input_tokens": 3616,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 3616,
+              "output_tokens": 193,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 193,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2742,
+        "llm_scores": {
+          "date": 0.85,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.93,
+          "tax": 0.85,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.95
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-11",
+      "file": "doc-11.pdf",
+      "trip": "DEN-0419",
+      "http_status": 200,
+      "round_trip_ms": 2459,
+      "error": null,
+      "response": {
+        "file_name": "doc-11.pdf",
+        "trip": {
+          "code": "DEN-0419",
+          "start_date": "2027-04-19",
+          "end_date": "2027-04-22"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-04-19",
+          "merchant": "Corvane Airways",
+          "category": "Airfare",
+          "subtotal": 198,
+          "tax": 29.86,
+          "total": 227.86,
+          "payment_method": "Card ****4821",
+          "document_number": "TKT-3308451172"
+        },
+        "scores": {
+          "date": 0.85,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.93,
+          "tax": 0.88,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.95
+        },
+        "usage": {
+          "input_tokens": 3615,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 3615,
+              "output_tokens": 191,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 191,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2347,
+        "llm_scores": {
+          "date": 0.85,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.93,
+          "tax": 0.88,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.95
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-12",
+      "file": "doc-12.pdf",
+      "trip": "DEN-0419",
+      "http_status": 200,
+      "round_trip_ms": 3050,
+      "error": null,
+      "response": {
+        "file_name": "doc-12.pdf",
+        "trip": {
+          "code": "DEN-0419",
+          "start_date": "2027-04-19",
+          "end_date": "2027-04-22"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-04-22",
+          "merchant": "Velmora Auto Rental",
+          "category": "Ground transport",
+          "subtotal": 174,
+          "tax": 43.07,
+          "total": 217.07,
+          "payment_method": "Card ****4821",
+          "document_number": "RA-5604418"
+        },
+        "scores": {
+          "date": 0.8,
+          "merchant": 0.97,
+          "category": 0.97,
+          "subtotal": 0.95,
+          "tax": 0.8,
+          "total": 0.97,
+          "payment_method": 0.95,
+          "document_number": 0.93
+        },
+        "usage": {
+          "input_tokens": 3626,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 3626,
+              "output_tokens": 281,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 281,
+          "output_tokens_details": {
+            "thinking_tokens": 88
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2973,
+        "llm_scores": {
+          "date": 0.8,
+          "merchant": 0.97,
+          "category": 0.97,
+          "subtotal": 0.95,
+          "tax": 0.8,
+          "total": 0.97,
+          "payment_method": 0.95,
+          "document_number": 0.93
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-13",
+      "file": "doc-13.pdf",
+      "trip": "DEN-0419",
+      "http_status": 200,
+      "round_trip_ms": 2585,
+      "error": null,
+      "response": {
+        "file_name": "doc-13.pdf",
+        "trip": {
+          "code": "DEN-0419",
+          "start_date": "2027-04-19",
+          "end_date": "2027-04-22"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-04-22",
+          "merchant": "Pinecairn Lodge",
+          "category": "Lodging",
+          "subtotal": 492,
+          "tax": 77.49,
+          "total": 569.49,
+          "payment_method": "Card ****4821",
+          "document_number": "FOLIO-61877"
+        },
+        "scores": {
+          "date": 0.85,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.97,
+          "tax": 0.96,
+          "total": 0.97,
+          "payment_method": 0.95,
+          "document_number": 0.95
+        },
+        "usage": {
+          "input_tokens": 3638,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 3638,
+              "output_tokens": 194,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 194,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2466,
+        "llm_scores": {
+          "date": 0.85,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.97,
+          "tax": 0.96,
+          "total": 0.97,
+          "payment_method": 0.95,
+          "document_number": 0.95
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-14",
+      "file": "doc-14.png",
+      "trip": "DEN-0419",
+      "http_status": 200,
+      "round_trip_ms": 2527,
+      "error": null,
+      "response": {
+        "file_name": "doc-14.png",
+        "trip": {
+          "code": "DEN-0419",
+          "start_date": "2027-04-19",
+          "end_date": "2027-04-22"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-04-19",
+          "merchant": "Cobbleford Grill",
+          "category": "Meals",
+          "subtotal": 38.6,
+          "tax": 3.4,
+          "total": 42,
+          "payment_method": "Card ****4821",
+          "document_number": "CHK-2208"
+        },
+        "scores": {
+          "date": 0.95,
+          "merchant": 0.97,
+          "category": 0.97,
+          "subtotal": 0.97,
+          "tax": 0.97,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.93
+        },
+        "usage": {
+          "input_tokens": 2534,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 2534,
+              "output_tokens": 247,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 247,
+          "output_tokens_details": {
+            "thinking_tokens": 57
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2408,
+        "llm_scores": {
+          "date": 0.95,
+          "merchant": 0.97,
+          "category": 0.97,
+          "subtotal": 0.97,
+          "tax": 0.97,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.93
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-15",
+      "file": "doc-15.png",
+      "trip": "DEN-0419",
+      "http_status": 200,
+      "round_trip_ms": 2684,
+      "error": null,
+      "response": {
+        "file_name": "doc-15.png",
+        "trip": {
+          "code": "DEN-0419",
+          "start_date": "2027-04-19",
+          "end_date": "2027-04-22"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-04-20",
+          "merchant": "Mossbean Roasters",
+          "category": "Meals",
+          "subtotal": 7.4,
+          "tax": 0.65,
+          "total": 8.05,
+          "payment_method": "Card ****4821",
+          "document_number": "0420-0151"
+        },
+        "scores": {
+          "date": 0.97,
+          "merchant": 0.98,
+          "category": 0.95,
+          "subtotal": 0.98,
+          "tax": 0.97,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.9
+        },
+        "usage": {
+          "input_tokens": 2380,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 2380,
+              "output_tokens": 189,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 189,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2566,
+        "llm_scores": {
+          "date": 0.97,
+          "merchant": 0.98,
+          "category": 0.95,
+          "subtotal": 0.98,
+          "tax": 0.97,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.9
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-16",
+      "file": "doc-16.png",
+      "trip": "DEN-0419",
+      "http_status": 200,
+      "round_trip_ms": 2639,
+      "error": null,
+      "response": {
+        "file_name": "doc-16.png",
+        "trip": {
+          "code": "DEN-0419",
+          "start_date": "2027-04-19",
+          "end_date": "2027-04-22"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-04-20",
+          "merchant": "Lumen Ride Taxi",
+          "category": "Ground transport",
+          "subtotal": 36,
+          "tax": null,
+          "total": 36,
+          "payment_method": "Cash",
+          "document_number": "TRIP-41290"
+        },
+        "scores": {
+          "date": 0.95,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.93,
+          "tax": 0.9,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.93
+        },
+        "usage": {
+          "input_tokens": 2534,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 2534,
+              "output_tokens": 190,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 190,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2533,
+        "llm_scores": {
+          "date": 0.95,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.93,
+          "tax": 0.9,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.93
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-17",
+      "file": "doc-17.png",
+      "trip": "DEN-0419",
+      "http_status": 200,
+      "round_trip_ms": 2362,
+      "error": null,
+      "response": {
+        "file_name": "doc-17.png",
+        "trip": {
+          "code": "DEN-0419",
+          "start_date": "2027-04-19",
+          "end_date": "2027-04-22"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-04-21",
+          "merchant": "Juniper Hollow Bistro",
+          "category": "Meals",
+          "subtotal": 72.3,
+          "tax": 6.37,
+          "total": 78.67,
+          "payment_method": "Card ****4821",
+          "document_number": "CHK-5531"
+        },
+        "scores": {
+          "date": 0.97,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.96,
+          "tax": 0.96,
+          "total": 0.97,
+          "payment_method": 0.95,
+          "document_number": 0.94
+        },
+        "usage": {
+          "input_tokens": 2534,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 2534,
+              "output_tokens": 193,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 193,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2256,
+        "llm_scores": {
+          "date": 0.97,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.96,
+          "tax": 0.96,
+          "total": 0.97,
+          "payment_method": 0.95,
+          "document_number": 0.94
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-18",
+      "file": "doc-18.png",
+      "trip": "DEN-0419",
+      "http_status": 200,
+      "round_trip_ms": 2599,
+      "error": null,
+      "response": {
+        "file_name": "doc-18.png",
+        "trip": {
+          "code": "DEN-0419",
+          "start_date": "2027-04-19",
+          "end_date": "2027-04-22"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-04-21",
+          "merchant": "Quarry Street Parking",
+          "category": "Ground transport",
+          "subtotal": 18,
+          "tax": 1.8,
+          "total": 19.8,
+          "payment_method": "Card ****4821",
+          "document_number": "PK-77102"
+        },
+        "scores": {
+          "date": 0.95,
+          "merchant": 0.97,
+          "category": 0.97,
+          "subtotal": 0.96,
+          "tax": 0.95,
+          "total": 0.75,
+          "payment_method": 0.94,
+          "document_number": 0.94
+        },
+        "usage": {
+          "input_tokens": 2468,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 2468,
+              "output_tokens": 191,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 191,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2472,
+        "llm_scores": {
+          "date": 0.95,
+          "merchant": 0.97,
+          "category": 0.97,
+          "subtotal": 0.96,
+          "tax": 0.95,
+          "total": 0.75,
+          "payment_method": 0.94,
+          "document_number": 0.94
+        },
+        "low_score_fields": [
+          "total"
+        ],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "review",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-19",
+      "file": "doc-19.png",
+      "trip": "DEN-0419",
+      "http_status": 200,
+      "round_trip_ms": 2305,
+      "error": null,
+      "response": {
+        "file_name": "doc-19.png",
+        "trip": {
+          "code": "DEN-0419",
+          "start_date": "2027-04-19",
+          "end_date": "2027-04-22"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-04-22",
+          "merchant": "Aspenrow Airport Parking",
+          "category": "Ground transport",
+          "subtotal": 45,
+          "tax": 4.5,
+          "total": 49.5,
+          "payment_method": "Card ****4821",
+          "document_number": "PK-11845"
+        },
+        "scores": {
+          "date": 0.95,
+          "merchant": 0.97,
+          "category": 0.97,
+          "subtotal": 0.97,
+          "tax": 0.97,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.95
+        },
+        "usage": {
+          "input_tokens": 2468,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 2468,
+              "output_tokens": 194,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 194,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2198,
+        "llm_scores": {
+          "date": 0.95,
+          "merchant": 0.97,
+          "category": 0.97,
+          "subtotal": 0.97,
+          "tax": 0.97,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.95
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-20",
+      "file": "doc-20.pdf",
+      "trip": "DEN-0419",
+      "http_status": 200,
+      "round_trip_ms": 2326,
+      "error": null,
+      "response": {
+        "file_name": "doc-20.pdf",
+        "trip": {
+          "code": "DEN-0419",
+          "start_date": "2027-04-19",
+          "end_date": "2027-04-22"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-04-22",
+          "merchant": "Corvane Airways",
+          "category": "Airfare",
+          "subtotal": 212,
+          "tax": 31.14,
+          "total": 243.14,
+          "payment_method": "Card ****4821",
+          "document_number": "TKT-3308451390"
+        },
+        "scores": {
+          "date": 0.85,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.93,
+          "tax": 0.85,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.95
+        },
+        "usage": {
+          "input_tokens": 3615,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 3615,
+              "output_tokens": 191,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 191,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2229,
+        "llm_scores": {
+          "date": 0.85,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.93,
+          "tax": 0.85,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.95
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-21",
+      "file": "doc-21.pdf",
+      "trip": "SEA-0524",
+      "http_status": 200,
+      "round_trip_ms": 2599,
+      "error": null,
+      "response": {
+        "file_name": "doc-21.pdf",
+        "trip": {
+          "code": "SEA-0524",
+          "start_date": "2027-05-24",
+          "end_date": "2027-05-28"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-05-24",
+          "merchant": "Kestrelwing Air",
+          "category": "Airfare",
+          "subtotal": 318,
+          "tax": 41.06,
+          "total": 359.06,
+          "payment_method": "Card ****4821",
+          "document_number": "TKT-7714231047"
+        },
+        "scores": {
+          "date": 0.85,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.93,
+          "tax": 0.85,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.93
+        },
+        "usage": {
+          "input_tokens": 3616,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 3616,
+              "output_tokens": 193,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 193,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2511,
+        "llm_scores": {
+          "date": 0.85,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.93,
+          "tax": 0.85,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.93
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-22",
+      "file": "doc-22.png",
+      "trip": "SEA-0524",
+      "http_status": 200,
+      "round_trip_ms": 2544,
+      "error": null,
+      "response": {
+        "file_name": "doc-22.png",
+        "trip": {
+          "code": "SEA-0524",
+          "start_date": "2027-05-24",
+          "end_date": "2027-05-28"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-05-24",
+          "merchant": "Saltreach Taxi",
+          "category": "Ground transport",
+          "subtotal": 47.75,
+          "tax": 0,
+          "total": 47.75,
+          "payment_method": "Card ****4821",
+          "document_number": "TRIP-60234"
+        },
+        "scores": {
+          "date": 0.97,
+          "merchant": 0.98,
+          "category": 0.99,
+          "subtotal": 0.97,
+          "tax": 0.96,
+          "total": 0.98,
+          "payment_method": 0.96,
+          "document_number": 0.95
+        },
+        "usage": {
+          "input_tokens": 2556,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 2556,
+              "output_tokens": 191,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 191,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2452,
+        "llm_scores": {
+          "date": 0.97,
+          "merchant": 0.98,
+          "category": 0.99,
+          "subtotal": 0.97,
+          "tax": 0.96,
+          "total": 0.98,
+          "payment_method": 0.96,
+          "document_number": 0.95
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-23",
+      "file": "doc-23.pdf",
+      "trip": "SEA-0524",
+      "http_status": 200,
+      "round_trip_ms": 2343,
+      "error": null,
+      "response": {
+        "file_name": "doc-23.pdf",
+        "trip": {
+          "code": "SEA-0524",
+          "start_date": "2027-05-24",
+          "end_date": "2027-05-28"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-05-28",
+          "merchant": "Saltmere Hotel",
+          "category": "Lodging",
+          "subtotal": 848,
+          "tax": 133.14,
+          "total": 981.14,
+          "payment_method": "Card ****4821",
+          "document_number": "INV-48102"
+        },
+        "scores": {
+          "date": 0.85,
+          "merchant": 0.98,
+          "category": 0.99,
+          "subtotal": 0.98,
+          "tax": 0.97,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.95
+        },
+        "usage": {
+          "input_tokens": 3650,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 3650,
+              "output_tokens": 190,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 190,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2255,
+        "llm_scores": {
+          "date": 0.85,
+          "merchant": 0.98,
+          "category": 0.99,
+          "subtotal": 0.98,
+          "tax": 0.97,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.95
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-24",
+      "file": "doc-24.png",
+      "trip": "SEA-0524",
+      "http_status": 200,
+      "round_trip_ms": 2394,
+      "error": null,
+      "response": {
+        "file_name": "doc-24.png",
+        "trip": {
+          "code": "SEA-0524",
+          "start_date": "2027-05-24",
+          "end_date": "2027-05-28"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-05-25",
+          "merchant": "Wrenfield Oyster House",
+          "category": "Meals",
+          "subtotal": 86.4,
+          "tax": 8.94,
+          "total": 95.34,
+          "payment_method": "Card ****4821",
+          "document_number": "CHK-7719"
+        },
+        "scores": {
+          "date": 0.95,
+          "merchant": 0.88,
+          "category": 0.97,
+          "subtotal": 0.96,
+          "tax": 0.96,
+          "total": 0.97,
+          "payment_method": 0.93,
+          "document_number": 0.93
+        },
+        "usage": {
+          "input_tokens": 2578,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 2578,
+              "output_tokens": 192,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 192,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2262,
+        "llm_scores": {
+          "date": 0.95,
+          "merchant": 0.88,
+          "category": 0.97,
+          "subtotal": 0.96,
+          "tax": 0.96,
+          "total": 0.97,
+          "payment_method": 0.93,
+          "document_number": 0.93
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-25",
+      "file": "doc-25.png",
+      "trip": "SEA-0524",
+      "http_status": 200,
+      "round_trip_ms": 2164,
+      "error": null,
+      "response": {
+        "file_name": "doc-25.png",
+        "trip": {
+          "code": "SEA-0524",
+          "start_date": "2027-05-24",
+          "end_date": "2027-05-28"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-05-25",
+          "merchant": "Tidepine Coffee",
+          "category": "Meals",
+          "subtotal": 11.2,
+          "tax": 1.16,
+          "total": 12.36,
+          "payment_method": "Card ****4821",
+          "document_number": "0525-0233"
+        },
+        "scores": {
+          "date": 0.97,
+          "merchant": 0.98,
+          "category": 0.95,
+          "subtotal": 0.97,
+          "tax": 0.97,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.9
+        },
+        "usage": {
+          "input_tokens": 2424,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 2424,
+              "output_tokens": 189,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 189,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2024,
+        "llm_scores": {
+          "date": 0.97,
+          "merchant": 0.98,
+          "category": 0.95,
+          "subtotal": 0.97,
+          "tax": 0.97,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.9
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-26",
+      "file": "doc-26.png",
+      "trip": "SEA-0524",
+      "http_status": 200,
+      "round_trip_ms": 2932,
+      "error": null,
+      "response": {
+        "file_name": "doc-26.png",
+        "trip": {
+          "code": "SEA-0524",
+          "start_date": "2027-05-24",
+          "end_date": "2027-05-28"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-05-26",
+          "merchant": "Ember & Thistle Grill",
+          "category": "Meals",
+          "subtotal": 59.9,
+          "tax": 6.2,
+          "total": 66.1,
+          "payment_method": "Card ****4821",
+          "document_number": "CHK-3046"
+        },
+        "scores": {
+          "date": 0.97,
+          "merchant": 0.98,
+          "category": 0.98,
+          "subtotal": 0.97,
+          "tax": 0.97,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.95
+        },
+        "usage": {
+          "input_tokens": 2512,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 2512,
+              "output_tokens": 192,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 192,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2827,
+        "llm_scores": {
+          "date": 0.97,
+          "merchant": 0.98,
+          "category": 0.98,
+          "subtotal": 0.97,
+          "tax": 0.97,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.95
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-27",
+      "file": "doc-27.pdf",
+      "trip": "SEA-0524",
+      "http_status": 200,
+      "round_trip_ms": 3156,
+      "error": null,
+      "response": {
+        "file_name": "doc-27.pdf",
+        "trip": {
+          "code": "SEA-0524",
+          "start_date": "2027-05-24",
+          "end_date": "2027-05-28"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-05-27",
+          "merchant": "Velmora Auto Rental",
+          "category": "Ground transport",
+          "subtotal": 122,
+          "tax": 29.52,
+          "total": 151.52,
+          "payment_method": "Card ****4821",
+          "document_number": "RA-5719820"
+        },
+        "scores": {
+          "date": 0.85,
+          "merchant": 0.97,
+          "category": 0.97,
+          "subtotal": 0.96,
+          "tax": 0.9,
+          "total": 0.97,
+          "payment_method": 0.95,
+          "document_number": 0.93
+        },
+        "usage": {
+          "input_tokens": 3625,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 3625,
+              "output_tokens": 193,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 193,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 3064,
+        "llm_scores": {
+          "date": 0.85,
+          "merchant": 0.97,
+          "category": 0.97,
+          "subtotal": 0.96,
+          "tax": 0.9,
+          "total": 0.97,
+          "payment_method": 0.95,
+          "document_number": 0.93
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-28",
+      "file": "doc-28.png",
+      "trip": "SEA-0524",
+      "http_status": 200,
+      "round_trip_ms": 2591,
+      "error": null,
+      "response": {
+        "file_name": "doc-28.png",
+        "trip": {
+          "code": "SEA-0524",
+          "start_date": "2027-05-24",
+          "end_date": "2027-05-28"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-05-30",
+          "merchant": "Gullhaven Chowder Bar",
+          "category": "Meals",
+          "subtotal": 33.5,
+          "tax": 3.47,
+          "total": 36.97,
+          "payment_method": "Card ****4821",
+          "document_number": "CHK-8152"
+        },
+        "scores": {
+          "date": 0.97,
+          "merchant": 0.97,
+          "category": 0.97,
+          "subtotal": 0.96,
+          "tax": 0.95,
+          "total": 0.97,
+          "payment_method": 0.94,
+          "document_number": 0.93
+        },
+        "usage": {
+          "input_tokens": 2490,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 2490,
+              "output_tokens": 194,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 194,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2482,
+        "llm_scores": {
+          "date": 0.97,
+          "merchant": 0.97,
+          "category": 0.97,
+          "subtotal": 0.96,
+          "tax": 0.95,
+          "total": 0.97,
+          "payment_method": 0.94,
+          "document_number": 0.93
+        },
+        "low_score_fields": [],
+        "reasons": [
+          "date outside trip"
+        ],
+        "threshold": 0.8,
+        "status": "review",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-29",
+      "file": "doc-29.pdf",
+      "trip": "SEA-0524",
+      "http_status": 200,
+      "round_trip_ms": 2248,
+      "error": null,
+      "response": {
+        "file_name": "doc-29.pdf",
+        "trip": {
+          "code": "SEA-0524",
+          "start_date": "2027-05-24",
+          "end_date": "2027-05-28"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-05-28",
+          "merchant": "Kestrelwing Air",
+          "category": "Airfare",
+          "subtotal": 296,
+          "tax": 38.92,
+          "total": 334.92,
+          "payment_method": "Card ****4821",
+          "document_number": "TKT-7714231288"
+        },
+        "scores": {
+          "date": 0.85,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.9,
+          "tax": 0.8,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.95
+        },
+        "usage": {
+          "input_tokens": 3616,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 3616,
+              "output_tokens": 193,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 193,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2161,
+        "llm_scores": {
+          "date": 0.85,
+          "merchant": 0.97,
+          "category": 0.98,
+          "subtotal": 0.9,
+          "tax": 0.8,
+          "total": 0.98,
+          "payment_method": 0.95,
+          "document_number": 0.95
+        },
+        "low_score_fields": [],
+        "reasons": [],
+        "threshold": 0.8,
+        "status": "expense",
+        "effort": "medium"
+      }
+    },
+    {
+      "id": "doc-30",
+      "file": "doc-30.png",
+      "trip": "SEA-0524",
+      "http_status": 200,
+      "round_trip_ms": 2259,
+      "error": null,
+      "response": {
+        "file_name": "doc-30.png",
+        "trip": {
+          "code": "SEA-0524",
+          "start_date": "2027-05-24",
+          "end_date": "2027-05-28"
+        },
+        "model": "claude-opus-5-5",
+        "stop_reason": "end_turn",
+        "fields": {
+          "date": "2027-05-24",
+          "merchant": "Saltreach Taxi",
+          "category": "Ground transport",
+          "subtotal": 47.75,
+          "tax": 0,
+          "total": 47.75,
+          "payment_method": "Card ****4821",
+          "document_number": "TRIP-60234"
+        },
+        "scores": {
+          "date": 0.97,
+          "merchant": 0.98,
+          "category": 0.99,
+          "subtotal": 0.97,
+          "tax": 0.96,
+          "total": 0.98,
+          "payment_method": 0.96,
+          "document_number": 0.95
+        },
+        "usage": {
+          "input_tokens": 2556,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "iterations": [
+            {
+              "input_tokens": 2556,
+              "output_tokens": 191,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_creation": {
+                "ephemeral_5m_input_tokens": 0,
+                "ephemeral_1h_input_tokens": 0
+              },
+              "type": "message",
+              "model": null
+            }
+          ],
+          "output_tokens": 191,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "duration_ms": 2145,
+        "llm_scores": {
+          "date": 0.97,
+          "merchant": 0.98,
+          "category": 0.99,
+          "subtotal": 0.97,
+          "tax": 0.96,
+          "total": 0.98,
+          "payment_method": 0.96,
+          "document_number": 0.95
+        },
+        "low_score_fields": [],
+        "reasons": [
+          "possible duplicate"
+        ],
+        "threshold": 0.8,
+        "status": "review",
+        "effort": "medium"
+      }
+    }
+  ]
+}

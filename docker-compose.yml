@@ -42,7 +42,7 @@ services:
       N8N_DIAGNOSTICS_ENABLED: "false"
       N8N_PERSONALIZATION_ENABLED: "false"
       # Parâmetros da extração (DT-04). A chave do Claude não entra aqui: vira credencial do n8n.
-      CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-haiku-5-5}
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-opus-5-5}
       CLAUDE_EFFORT: ${CLAUDE_EFFORT:-medium}
       CONFIDENCE_THRESHOLD: ${CONFIDENCE_THRESHOLD:-0.80}
       # O n8n bloqueia $env nos nós por padrão; os workflows leem as 3 variáveis acima por $env.
