@@ -2,7 +2,7 @@
 
 ![Demo: a forwarded receipt becomes rows in Google Sheets, and a low-confidence field is flagged in Review with its reason](assets/demo.gif)
 
-[70-second video](assets/demo.mp4) · [screenshots](assets/)
+[70-second video](assets/demo.mp4) · [screenshots](assets/) · [Português](README.pt-BR.md)
 
 ## The problem
 
