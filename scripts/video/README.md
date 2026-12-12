@@ -25,6 +25,27 @@ npm run video -- --gif                               # the GIF                 -
 
 The raw recording is not in this repository; `scenes.json` names its path.
 
+## Recorded narration (optional)
+
+To narrate with a human voice instead of Kokoro, nothing in the cuts changes:
+
+1. Read the `text` of each scene in `narration.<lang>.json` (edit it first if you want other words; the `caption` is
+   what shows on screen) and save one file per scene, named after its `id`: `problem.wav`, `forward.wav`,
+   `extract.wav`, `review.wav`, `approve.wav`, `moved.wav`, `metrics.wav`, `workflow.wav`. Any sample rate, mono or
+   stereo; the build converts to 48 kHz mono and normalizes loudness to −16 LUFS. On Linux with PipeWire:
+   `pw-record --channels 1 problem.wav`, Ctrl+C to stop. From another format: `ffmpeg -i problem.m4a problem.wav`.
+2. Trim long silence at both ends (the build adds 0.35 s before and 0.6 s after each line):
+   ```bash
+   mkdir -p trimmed; for f in *.wav; do ffmpeg -i "$f" -af "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse" "trimmed/$f"; done
+   ```
+3. Build to a scratch file first, watch it, then build over the published one:
+   ```bash
+   npm run video -- --lang pt-BR --audio-dir <folder>/trimmed --out build/video/check.mp4
+   npm run video -- --lang pt-BR --audio-dir <folder>/trimmed          # -> assets/demo.pt-BR.mp4
+   ```
+   The build prints each scene's length; keep the total within 60–90 s. A scene whose speech is longer than its
+   footage holds the last frame; a shorter one speeds the footage up and shows the badge.
+
 ## One-time voice setup
 
 Outside the repository, in `~/.local/share/receipts-demo-tts` (or set `TTS_HOME`). kokoro-onnx needs Python 3.10–3.13;
