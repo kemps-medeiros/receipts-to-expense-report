@@ -15,7 +15,8 @@
     "generate:samples": "node scripts/generate-samples.ts",
     "eval": "node scripts/eval.ts",
     "setup": "node scripts/setup.ts",
-    "video": "node scripts/build-video.ts"
+    "video": "node scripts/build-video.ts",
+    "video:split": "node scripts/split-narration.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

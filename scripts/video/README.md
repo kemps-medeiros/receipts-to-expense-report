@@ -34,6 +34,9 @@ To narrate with a human voice instead of Kokoro, nothing in the cuts changes:
    `extract.wav`, `review.wav`, `approve.wav`, `moved.wav`, `metrics.wav`, `workflow.wav`. Any sample rate, mono or
    stereo; the build converts to 48 kHz mono and normalizes loudness to −16 LUFS. On Linux with PipeWire:
    `pw-record --channels 1 problem.wav`, Ctrl+C to stop. From another format: `ffmpeg -i problem.m4a problem.wav`.
+   Or read every scene in one take, in order, with ~3 s of silence before, between and after them, and let
+   `npm run video:split -- take.wav <folder> --lang pt-BR` cut it into the scene files (it fails, writing nothing,
+   when the pauses it finds don't match the number of scenes; `--gap` and `--noise` tune it).
 2. Trim long silence at both ends (the build adds 0.35 s before and 0.6 s after each line):
    ```bash
    mkdir -p trimmed; for f in *.wav; do ffmpeg -i "$f" -af "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse" "trimmed/$f"; done
