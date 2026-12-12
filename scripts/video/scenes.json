@@ -1,0 +1,41 @@
+{
+  "$comment": "Cuts of the raw recording (T6-04), in seconds of the source video, and the crop of each scene as [x, y, w, h] in source pixels (1280x720; w/h at 16:9). The text of each scene lives in narration.<lang>.json; each scene lasts as long as its narration: a longer source is sped up, a shorter one holds its last frame. highlight: boxes [x, y, w, h] in source pixels; notes: a label whose top-left corner is at [x, y] in source pixels (the full text of a cell the sheet cuts off).",
+  "source": "docs/evidence/t6-04/raw/demo-take3.webm",
+  "size": [1280, 720],
+  "fps": 25,
+  "padBefore": 0.35,
+  "padAfter": 0.6,
+  "scenes": [
+    { "id": "problem", "src": [7, 14], "crop": [220, 110, 1060, 596] },
+    { "id": "forward", "src": [15, 25], "crop": [220, 110, 1060, 596] },
+    { "id": "extract", "src": [32, 59.5], "crop": [0, 60, 800, 450] },
+    {
+      "id": "review",
+      "src": [59.6, 64],
+      "crop": [0, 100, 800, 450],
+      "highlight": [[354, 188, 30, 25], [640, 188, 58, 25]],
+      "notes": [{ "at": [640, 218], "text": "reason: tax missing" }]
+    },
+    { "id": "approve", "src": [65, 71], "crop": [0, 100, 800, 450] },
+    { "id": "moved", "src": [118, 131], "crop": [0, 60, 800, 450] },
+    { "id": "metrics", "src": [138, 142], "crop": [100, 60, 1080, 608] },
+    { "id": "workflow", "src": [151, 156.5], "crop": [80, 150, 1120, 630] }
+  ],
+  "gif": {
+    "$comment": "README GIF (RF-17, CA-05): e-mail sent -> rows arriving -> the amber field and its reason. No audio; dur is the length in the GIF.",
+    "width": 800,
+    "fps": 12,
+    "scenes": [
+      { "src": [15.5, 19.5], "dur": 1.6, "crop": [220, 110, 1060, 596], "caption": "Receipts forwarded by e-mail" },
+      { "src": [36, 59.5], "dur": 3.2, "crop": [0, 60, 800, 450], "caption": "Claude fills the expense report" },
+      {
+        "src": [59.6, 64],
+        "dur": 5,
+        "crop": [0, 130, 720, 405],
+        "caption": "Low confidence → Review, with the reason",
+        "highlight": [[354, 188, 30, 25], [640, 188, 58, 25]],
+      "notes": [{ "at": [640, 218], "text": "reason: tax missing" }]
+      }
+    ]
+  }
+}

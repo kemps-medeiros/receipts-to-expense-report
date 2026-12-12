@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "generate:samples": "node scripts/generate-samples.ts",
     "eval": "node scripts/eval.ts",
-    "setup": "node scripts/setup.ts"
+    "setup": "node scripts/setup.ts",
+    "video": "node scripts/build-video.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

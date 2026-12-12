@@ -18,5 +18,6 @@ dist/
 # Saídas locais
 eval/results/*.local.*
 data/preview/
+build/
 *.log
 .DS_Store

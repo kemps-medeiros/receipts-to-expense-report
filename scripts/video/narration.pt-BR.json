@@ -1,0 +1,48 @@
+{
+  "$comment": "Rascunho da narração em pt-BR, um trecho por cena de scenes.json. Com voz de IA: npm run video -- --lang pt-BR. Gravada por uma pessoa: um WAV por cena com o id no nome (problem.wav, forward.wav...) e npm run video -- --lang pt-BR --audio-dir <pasta>.",
+  "lang": "pt-br",
+  "voice": "pf_dora",
+  "speed": 1.0,
+  "scenes": [
+    {
+      "id": "problem",
+      "caption": "Recibos se acumulam a cada viagem",
+      "text": "Depois de cada viagem, alguém digita recibo por recibo no relatório de despesas, à mão."
+    },
+    {
+      "id": "forward",
+      "caption": "Encaminhe por e-mail",
+      "text": "Aqui, basta encaminhar os recibos para uma caixa de e-mail, com o código da viagem no assunto."
+    },
+    {
+      "id": "extract",
+      "caption": "O Claude lê cada recibo",
+      "text": "A cada minuto, o ene-oito-ene pega a mensagem, e o Claude lê cada anexo. Três dos quatro entram direto no relatório: data, estabelecimento, categoria, valores e forma de pagamento."
+    },
+    {
+      "id": "review",
+      "caption": "Baixa confiança → Review, com o motivo",
+      "text": "Cada campo recebe uma nota de confiança. O quarto recibo não tem a linha do imposto. Em vez de chutar, ele vai para a aba Review, com o campo em âmbar e o motivo: imposto ausente."
+    },
+    {
+      "id": "approve",
+      "caption": "Uma pessoa corrige e aprova",
+      "text": "Uma pessoa confere o recibo, confirma que não há imposto, digita zero e marca aprovado."
+    },
+    {
+      "id": "moved",
+      "caption": "Aprovada, a linha vai para o relatório",
+      "text": "Em até um minuto, a linha aprovada vai para o relatório de despesas, marcada como revisada."
+    },
+    {
+      "id": "metrics",
+      "caption": "Medido em 30 documentos sintéticos",
+      "text": "Medido em trinta recibos e notas sintéticos, com o Claude Opus 5.5 e limiar de 0,8: os 240 campos corretos, nenhum erro silencioso e seis documentos enviados para revisão."
+    },
+    {
+      "id": "workflow",
+      "caption": "n8n + API do Claude, rodando em Docker",
+      "text": "É feito com ene-oito-ene e a API do Claude, e roda em Docker. Encaminhe os recibos e revise só o que precisa de uma pessoa."
+    }
+  ]
+}

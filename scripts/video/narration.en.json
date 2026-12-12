@@ -1,0 +1,48 @@
+{
+  "$comment": "English narration of the demo video, one entry per scene of scenes.json. caption: short line burned into the video. text: what the voice says (spelled for the voice: \"N-eight-N\").",
+  "lang": "en-us",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "scenes": [
+    {
+      "id": "problem",
+      "caption": "Receipts pile up after every trip",
+      "text": "After every trip, someone types each receipt into the expense report, by hand."
+    },
+    {
+      "id": "forward",
+      "caption": "Forward them by e-mail",
+      "text": "Here, you just forward the receipts to one inbox, with the trip code in the subject line."
+    },
+    {
+      "id": "extract",
+      "caption": "Claude reads every receipt",
+      "text": "Every minute, N-eight-N picks up the message, and Claude reads each attachment. Three of the four go straight into the report: date, merchant, category, amounts and payment method."
+    },
+    {
+      "id": "review",
+      "caption": "Low confidence → Review, with the reason",
+      "text": "Every field gets a confidence score. The fourth receipt has no tax line, so instead of guessing, it goes to the Review tab, with the field in amber and the reason: tax missing."
+    },
+    {
+      "id": "approve",
+      "caption": "A person fixes it and approves",
+      "text": "A person checks the receipt, confirms there is no tax, enters zero, and ticks approved."
+    },
+    {
+      "id": "moved",
+      "caption": "Approved rows move to the report",
+      "text": "Within a minute, the approved row moves to the expense report, marked as reviewed."
+    },
+    {
+      "id": "metrics",
+      "caption": "Measured on 30 synthetic documents",
+      "text": "Measured on thirty synthetic receipts and invoices, with Claude Opus 5.5 and a 0.8 threshold: all 240 fields correct, zero silent errors, and six documents sent to review."
+    },
+    {
+      "id": "workflow",
+      "caption": "n8n + Claude API, running in Docker",
+      "text": "It's built with N-eight-N and the Claude API, and runs in Docker. Forward the receipts, and review only what needs a person."
+    }
+  ]
+}
